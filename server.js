@@ -108,10 +108,138 @@ export function createApp({ store, verifyToken } = {}) {
     return value;
   }
 
+  // Load bundled sample exam from Bank_Soal_Bahasa_Indonesia_Kelas_9_ExamHub.pdf
+  const sampleFilePath = path.join(__dirname, 'data', 'sample-bindo-kelas9.json');
+  let sampleExamBundle = null;
+  if (fs.existsSync(sampleFilePath)) {
+    try {
+      sampleExamBundle = JSON.parse(fs.readFileSync(sampleFilePath, 'utf8'));
+    } catch {
+      sampleExamBundle = null;
+    }
+  }
+
+  /**
+   * Idempotently seed the 32-question Bahasa Indonesia Kelas 9 sample exam into Firestore
+   * so both Admin and Student portals have the real exam ready immediately.
+   */
+  async function ensureSampleExamSeeded() {
+    if (!sampleExamBundle) return;
+    const existingExam = await dataStore.getDoc('exams', sampleExamBundle.exam.id);
+    if (existingExam) return;
+
+    const now = nowIso();
+    const cls = sampleExamBundle.classRoom;
+    await dataStore.setDoc(
+      'classes',
+      cls.id,
+      {
+        name: cls.name,
+        code: cls.code,
+        description: cls.description,
+        createdBy: 'system_seed',
+        createdAt: now,
+        updatedAt: now,
+      },
+      true
+    );
+
+    const ex = sampleExamBundle.exam;
+    const qs = sampleExamBundle.questions || [];
+    const totalPoints = qs.reduce((sum, q) => sum + Number(q.points || 0), 0);
+
+    await dataStore.setDoc(
+      'exams',
+      ex.id,
+      {
+        title: ex.title,
+        description: ex.description,
+        classIds: [cls.id],
+        durationMinutes: ex.durationMinutes,
+        startTime: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+        endTime: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+        status: 'published',
+        requireToken: Boolean(ex.requireToken),
+        shuffleQuestions: Boolean(ex.shuffleQuestions),
+        shuffleOptions: Boolean(ex.shuffleOptions),
+        maxTabSwitches: ex.maxTabSwitches ?? 3,
+        showResultToStudent: ex.showResultToStudent !== false,
+        partialScoring: ex.partialScoring !== false,
+        questionCount: qs.length,
+        totalPoints,
+        createdBy: 'system_seed',
+        createdAt: now,
+        updatedAt: now,
+      },
+      false
+    );
+
+    await dataStore.setDoc(
+      'exam_secrets',
+      ex.id,
+      { examId: ex.id, token: ex.token || 'BINDO9', updatedAt: now },
+      false
+    );
+
+    await Promise.all(
+      qs.map((q, idx) => {
+        const qId = `${ex.id}_q${String(idx + 1).padStart(2, '0')}`;
+        return Promise.all([
+          dataStore.setDoc(
+            'questions',
+            qId,
+            {
+              examId: ex.id,
+              order: idx + 1,
+              type: q.type,
+              promptHtml: q.promptHtml,
+              imageId: q.imageId || '',
+              points: q.points,
+              options: q.options || [],
+              statements: q.statements || [],
+              rubric: q.rubric || '',
+              createdAt: now,
+              updatedAt: now,
+            },
+            false
+          ),
+          dataStore.setDoc(
+            'question_keys',
+            qId,
+            {
+              examId: ex.id,
+              questionId: qId,
+              type: q.type,
+              correctOptionIds: q.correctOptionIds || [],
+              correctMap: q.correctMap || {},
+              sampleAnswer: q.sampleAnswer || '',
+              updatedAt: now,
+            },
+            false
+          ),
+        ]);
+      })
+    );
+    invalidateExamCache(ex.id);
+  }
+
+  let sampleSeedPromise = null;
+  function triggerSampleSeedOnce() {
+    if (dataStore.mode !== 'firestore') return Promise.resolve();
+    if (!sampleSeedPromise) {
+      sampleSeedPromise = ensureSampleExamSeeded().catch((err) => {
+        console.error('Sample exam seed warning:', err?.message || err);
+        sampleSeedPromise = null;
+      });
+    }
+    return sampleSeedPromise;
+  }
+
   /**
    * Ensure user profile exists in Firestore and auto-link pre-registered enrollment by email.
    */
   async function ensureUserProfile(decoded) {
+    await triggerSampleSeedOnce();
     const uid = decoded.uid;
     const email = String(decoded.email || '').trim().toLowerCase();
     const existing = await dataStore.getDoc('users', uid);
@@ -164,6 +292,10 @@ export function createApp({ store, verifyToken } = {}) {
       }
     }
 
+    const defaultClassIds =
+      role === 'student' && sampleExamBundle && dataStore.mode === 'firestore'
+        ? [sampleExamBundle.classRoom.id]
+        : [];
     const now = nowIso();
     const profile = {
       uid,
@@ -171,7 +303,7 @@ export function createApp({ store, verifyToken } = {}) {
       displayName: sanitizePlainText(enrollment?.name || decoded.name || email.split('@')[0] || 'Pengguna', 120),
       nis: sanitizePlainText(enrollment?.nis || '', 40),
       role,
-      classIds: Array.isArray(enrollment?.classIds) ? [...new Set(enrollment.classIds)] : [],
+      classIds: [...new Set([...(Array.isArray(enrollment?.classIds) ? enrollment.classIds : []), ...defaultClassIds])],
       createdAt: now,
       updatedAt: now,
     };
@@ -212,9 +344,57 @@ export function createApp({ store, verifyToken } = {}) {
     next();
   }
 
-  // ==================== PUBLIC HEALTH ====================
+  // ==================== PUBLIC HEALTH & KEY-FREE SAMPLE PREVIEW ====================
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'examhub-v2', serverNow: Date.now() });
+  });
+
+  /**
+   * Read-only sample exam preview for Student POV exploration BEFORE sign-in.
+   * NEVER exposes answer keys, rubrics, or sample answers; saving/submitting requires Google Sign-In.
+   */
+  app.get('/api/public/sample-exam', async (_req, res) => {
+    await triggerSampleSeedOnce();
+    if (!sampleExamBundle) {
+      return res.status(404).json({ error: 'Contoh ujian belum tersedia.' });
+    }
+    const ex = sampleExamBundle.exam;
+    const questions = (sampleExamBundle.questions || []).map((q, idx) => ({
+      id: `${ex.id}_q${String(idx + 1).padStart(2, '0')}`,
+      number: idx + 1,
+      type: q.type,
+      promptHtml: q.promptHtml,
+      imageId: q.imageId || '',
+      points: q.points,
+      options: q.options || [],
+      statements: q.statements || [],
+    }));
+    const nowMs = Date.now();
+    res.json({
+      previewMode: true,
+      exam: {
+        id: ex.id,
+        title: ex.title,
+        description: ex.description,
+        durationMinutes: ex.durationMinutes,
+        maxTabSwitches: ex.maxTabSwitches ?? 3,
+        showResultToStudent: true,
+        partialScoring: true,
+      },
+      questions,
+      attempt: {
+        id: 'preview',
+        status: 'in_progress',
+        startedAt: new Date(nowMs).toISOString(),
+        deadlineAt: new Date(nowMs + (ex.durationMinutes || 60) * 60 * 1000).toISOString(),
+        answers: {},
+        flaggedIds: [],
+        tabSwitchCount: 0,
+        clientUpdatedAt: 0,
+        lastSavedAt: null,
+      },
+      serverNow: nowMs,
+    });
   });
 
   // ==================== AUTH PROFILE SYNC ====================

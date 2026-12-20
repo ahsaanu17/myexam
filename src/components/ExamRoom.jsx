@@ -36,9 +36,9 @@ function isAnsweredClient(q, ans) {
   return false;
 }
 
-export default function ExamRoom({ session, userUid, onFinished, onExit }) {
+export default function ExamRoom({ session, userUid, onFinished, onExit, previewMode = false, onRequestSignIn }) {
   const { exam, questions, attempt, serverNow } = session;
-  const storageKey = `examhub_draft_${exam.id}_${userUid}`;
+  const storageKey = previewMode ? null : `examhub_draft_${exam.id}_${userUid}`;
 
   // Compute server-client clock drift so device clock manipulation never breaks timer
   const clockOffsetRef = useRef((serverNow || Date.now()) - Date.now());
@@ -47,11 +47,13 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
   // Layer 1 recovery: merge server answers with any newer local draft saved during network outage
   const initialRecovered = useMemo(() => {
     let localDraft = null;
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) localDraft = JSON.parse(raw);
-    } catch {
-      localDraft = null;
+    if (storageKey) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) localDraft = JSON.parse(raw);
+      } catch {
+        localDraft = null;
+      }
     }
 
     const serverTs = Number(attempt.clientUpdatedAt || 0);
@@ -84,8 +86,10 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
     Math.max(0, deadlineMs - (Date.now() + clockOffsetRef.current))
   );
 
-  // Sync status: 'synced' | 'saving' | 'offline' | 'error'
-  const [syncState, setSyncState] = useState(initialRecovered.hadUnsyncedLocal ? 'saving' : 'synced');
+  // Sync status: 'synced' | 'saving' | 'offline' | 'error' | 'preview'
+  const [syncState, setSyncState] = useState(
+    previewMode ? 'preview' : initialRecovered.hadUnsyncedLocal ? 'saving' : 'synced'
+  );
   const [lastSyncedAt, setLastSyncedAt] = useState(attempt.lastSavedAt || null);
   const [tabWarning, setTabWarning] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -101,9 +105,10 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
   const syncingRef = useRef(false);
   const submittedRef = useRef(false);
 
-  // Layer 1: Instant localStorage persistence
+  // Layer 1: Instant localStorage persistence (authenticated sessions only)
   const persistLocal = useCallback(
     (nextAnswers, nextFlags, nextTabs, ts) => {
+      if (!storageKey || previewMode) return;
       try {
         localStorage.setItem(
           storageKey,
@@ -118,12 +123,12 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
         // Ignore storage quota errors gracefully
       }
     },
-    [storageKey]
+    [storageKey, previewMode]
   );
 
   // Layer 2: Debounced server auto-save with automatic retry on reconnect
   const flushToServer = useCallback(async () => {
-    if (submittedRef.current || syncingRef.current) return;
+    if (previewMode || submittedRef.current || syncingRef.current) return;
     if (!navigator.onLine) {
       setSyncState('offline');
       return;
@@ -145,9 +150,11 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
       });
       if (res.alreadySubmitted) {
         submittedRef.current = true;
-        try {
-          localStorage.removeItem(storageKey);
-        } catch {}
+        if (storageKey) {
+          try {
+            localStorage.removeItem(storageKey);
+          } catch {}
+        }
         onFinished(res.attempt);
         return;
       }
@@ -159,12 +166,10 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
         dirtyRef.current = false;
         setSyncState('synced');
       } else {
-        // More edits happened during in-flight request -> schedule another flush
         dirtyRef.current = true;
       }
     } catch (err) {
       if (err?.data?.expired) {
-        // Deadline passed -> trigger idempotent submit
         handleFinalSubmit(true);
         return;
       }
@@ -172,10 +177,11 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
     } finally {
       syncingRef.current = false;
     }
-  }, [exam.id, storageKey, onFinished]);
+  }, [exam.id, storageKey, previewMode, onFinished]);
 
   const scheduleSync = useCallback(
     (delayMs = 1500) => {
+      if (previewMode) return;
       dirtyRef.current = true;
       if (!navigator.onLine) {
         setSyncState('offline');
@@ -187,18 +193,17 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
         flushToServer();
       }, delayMs);
     },
-    [flushToServer]
+    [flushToServer, previewMode]
   );
 
-  // Sync any recovered unsynced local draft immediately on mount
   useEffect(() => {
-    if (initialRecovered.hadUnsyncedLocal) {
+    if (!previewMode && initialRecovered.hadUnsyncedLocal) {
       flushToServer();
     }
-  }, [initialRecovered.hadUnsyncedLocal, flushToServer]);
+  }, [previewMode, initialRecovered.hadUnsyncedLocal, flushToServer]);
 
-  // Periodic background retry every 10s if dirty or offline
   useEffect(() => {
+    if (previewMode) return undefined;
     const onOnline = () => {
       if (dirtyRef.current) flushToServer();
     };
@@ -218,10 +223,10 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
       clearInterval(interval);
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     };
-  }, [flushToServer]);
+  }, [flushToServer, previewMode]);
 
-  // Warn before accidental tab close while exam in progress
   useEffect(() => {
+    if (previewMode) return undefined;
     const onBeforeUnload = (e) => {
       if (!submittedRef.current) {
         e.preventDefault();
@@ -230,9 +235,8 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, []);
+  }, [previewMode]);
 
-  // Anti-cheat tab switch detector
   useEffect(() => {
     const onVisibility = () => {
       if (document.visibilityState === 'hidden' && !submittedRef.current) {
@@ -250,9 +254,14 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [persistLocal, scheduleSync]);
 
-  // Final idempotent submit
+  // Final idempotent submit (in preview mode, prompts Google Sign-In first)
   const handleFinalSubmit = useCallback(
     async (isAutoTimeout = false) => {
+      if (previewMode) {
+        setConfirmSubmit(false);
+        onRequestSignIn?.();
+        return;
+      }
       if (submittedRef.current || submitting) return;
       setSubmitting(true);
       setSubmitError('');
@@ -265,10 +274,11 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
           },
         });
         submittedRef.current = true;
-        // Only clear local backup AFTER server confirms receipt!
-        try {
-          localStorage.removeItem(storageKey);
-        } catch {}
+        if (storageKey) {
+          try {
+            localStorage.removeItem(storageKey);
+          } catch {}
+        }
         onFinished({ ...res.result, showResultToStudent: res.showResultToStudent, autoTimeout: isAutoTimeout });
       } catch (err) {
         setSubmitError(
@@ -280,7 +290,7 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
         setSubmitting(false);
       }
     },
-    [exam.id, storageKey, submitting, onFinished]
+    [exam.id, storageKey, submitting, previewMode, onFinished, onRequestSignIn]
   );
 
   // Server-synced countdown timer
@@ -361,6 +371,11 @@ export default function ExamRoom({ session, userUid, onFinished, onExit }) {
               {exam.title}
             </h1>
             <div className="flex flex-wrap items-center gap-2 text-xs mt-0.5">
+              {syncState === 'preview' && (
+                <span className="inline-flex items-center gap-1.5 text-amber-800 font-semibold bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                  Pratinjau POV Siswa · Masuk Google untuk menyimpan jawaban & melihat nilai
+                </span>
+              )}
               {syncState === 'synced' && (
                 <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                   <Cloud className="w-3.5 h-3.5" />

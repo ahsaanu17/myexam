@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { getStandaloneUrl, isEmbeddedIframe } from '../firebase';
 
-export default function LandingView({ onSignIn, signingIn, authError, needsStandaloneLink }) {
+export default function LandingView({ onSignIn, onOpenSamplePreview, loadingPreview, signingIn, authError, needsStandaloneLink }) {
   const embedded = isEmbeddedIframe();
   const standaloneUrl = getStandaloneUrl();
 
@@ -69,6 +69,14 @@ export default function LandingView({ onSignIn, signingIn, authError, needsStand
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
+                  onClick={onOpenSamplePreview}
+                  disabled={loadingPreview}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-200 text-[#6B1A24] font-bold text-sm sm:text-base shadow-lg transition cursor-pointer disabled:opacity-60"
+                >
+                  <BookOpen className="w-5 h-5" />
+                  {loadingPreview ? 'Memuat 32 Soal...' : 'Lihat Contoh Soal (POV Siswa)'}
+                </button>
+                <button
                   onClick={onSignIn}
                   disabled={signingIn}
                   className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white text-[#7F1F2B] hover:bg-amber-50 font-bold text-sm sm:text-base shadow-lg transition cursor-pointer disabled:opacity-60"
@@ -91,14 +99,8 @@ export default function LandingView({ onSignIn, signingIn, authError, needsStand
                       d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
                     />
                   </svg>
-                  {signingIn ? 'Menghubungkan...' : 'Masuk dengan Akun Google'}
+                  {signingIn ? 'Menghubungkan...' : 'Masuk dengan Google'}
                 </button>
-                <a
-                  href="#keunggulan"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm transition"
-                >
-                  Pelajari Fitur
-                </a>
               </div>
 
               {(authError || needsStandaloneLink || embedded) && (

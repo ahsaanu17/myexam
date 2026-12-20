@@ -63,10 +63,17 @@ h1, h2, h3, h4, .font-display {
   padding: 0;
 }
 .eh-content blockquote {
-  border-left: 3px solid #9F2D3A;
-  padding-left: 1rem;
-  color: #475569;
-  margin: 0.75rem 0;
+  background: #FAF8F3;
+  border: 1px solid #E7DFC8;
+  border-left: 4px solid #9F2D3A;
+  border-radius: 0.9rem;
+  padding: 0.95rem 1.15rem;
+  color: #334155;
+  margin: 0 0 1.15rem 0;
+  font-size: 0.94rem;
+}
+.eh-content blockquote strong {
+  color: #7F1F2B;
 }
 .eh-content img {
   max-width: 100%;

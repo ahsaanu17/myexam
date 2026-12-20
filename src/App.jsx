@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { apiFetch } from './api';
 import { auth, db, handleFirestoreError, logoutUser, OperationType, signInWithGooglePopup } from './firebase';
 import AdminPortal from './components/AdminPortal';
+import ExamRoom from './components/ExamRoom';
 import LandingView from './components/LandingView';
 import StudentPortal from './components/StudentPortal';
 
@@ -13,6 +14,9 @@ export default function App() {
   const [firebaseUser, setFirebaseUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [adminPreviewStudent, setAdminPreviewStudent] = useState(false);
+
+  const [samplePreviewSession, setSamplePreviewSession] = useState(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
 
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -31,8 +35,8 @@ export default function App() {
       try {
         const res = await apiFetch('/api/auth/sync', { method: 'POST' });
         setUserProfile(res.user);
+        setSamplePreviewSession(null);
 
-        // Verify Firestore client connectivity on authenticated own profile path
         try {
           await getDocFromServer(doc(db, 'users', user.uid));
         } catch (fsErr) {
@@ -51,6 +55,21 @@ export default function App() {
     });
     return () => unsub();
   }, []);
+
+  const handleOpenSamplePreview = async () => {
+    setLoadingPreview(true);
+    setAuthError('');
+    try {
+      const res = await fetch('/api/public/sample-exam');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat contoh soal.');
+      setSamplePreviewSession(data);
+    } catch (err) {
+      setAuthError(err.message || 'Gagal memuat contoh soal.');
+    } finally {
+      setLoadingPreview(false);
+    }
+  };
 
   const handleSignIn = async () => {
     setSigningIn(true);
@@ -86,6 +105,7 @@ export default function App() {
     await logoutUser();
     setUserProfile(null);
     setAdminPreviewStudent(false);
+    setSamplePreviewSession(null);
   };
 
   if (!authReady || (firebaseUser && !userProfile && !authError)) {
@@ -100,9 +120,23 @@ export default function App() {
   }
 
   if (!firebaseUser || !userProfile) {
+    if (samplePreviewSession) {
+      return (
+        <ExamRoom
+          session={samplePreviewSession}
+          userUid="preview"
+          previewMode={true}
+          onRequestSignIn={handleSignIn}
+          onFinished={() => setSamplePreviewSession(null)}
+          onExit={() => setSamplePreviewSession(null)}
+        />
+      );
+    }
     return (
       <LandingView
         onSignIn={handleSignIn}
+        onOpenSamplePreview={handleOpenSamplePreview}
+        loadingPreview={loadingPreview}
         signingIn={signingIn}
         authError={authError}
         needsStandaloneLink={needsStandaloneLink}

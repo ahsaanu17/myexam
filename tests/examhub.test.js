@@ -156,6 +156,31 @@ test('PDF pipeline extracts structured questions and handles empty/scanned PDFs 
   const emptyRes = await extractPdfText(emptyPdf);
   assert.equal(emptyRes.ok, false);
   assert.equal(emptyRes.code, 'PDF_NO_TEXT');
+
+  // 6-option checkbox A-F + Teks passage + Esai block test
+  const complexPdf = await makePdfBuffer([
+    'Teks 1: Menunggu Hujan Reda (untuk soal 1-1)',
+    'Langit kembali menumpahkan rindunya sore ini.',
+    '1. Pilih semua ungkapan konotatif:',
+    '[ ] A. hujan turun deras',
+    '[ ] B. Langit menumpahkan rindunya',
+    '[ ] C. seragam basah',
+    '[ ] D. kursi empuk',
+    '[ ] E. buah bibir',
+    '[ ] F. tangan kanannya',
+    'Kunci: B, D, E - B, D, E kiasan; A, C, F denotatif.',
+    'Esai 1. Menyulap Paragraf Bermajas',
+    'Tulis ulang paragraf menggunakan minimal 3 majas perbandingan.',
+    'Acuan kunci / fokus nilai: Ketepatan majas (50) dan diksi (50).',
+  ]);
+  const complexRes = await generateQuestionsFromPdf({ buffer: complexPdf });
+  assert.equal(complexRes.ok, true);
+  assert.equal(complexRes.questions.length, 2);
+  assert.equal(complexRes.questions[0].options.length, 6);
+  assert.deepEqual(complexRes.questions[0].correctOptionIds, ['B', 'D', 'E']);
+  assert.ok(complexRes.questions[0].promptHtml.includes('Teks 1: Menunggu Hujan Reda'));
+  assert.equal(complexRes.questions[1].type, 'esai');
+  assert.ok(complexRes.questions[1].rubric.includes('Ketepatan majas'));
 });
 
 test('CSV and PDF exporters escape formulas and return valid PDF buffer', async () => {
