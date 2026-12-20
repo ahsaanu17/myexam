@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated user profile and role assignment (admin or student)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID", "maxLength": 128 },
+        "email": { "type": "string", "description": "Verified Google account email", "maxLength": 200 },
+        "displayName": { "type": "string", "description": "Full display name", "maxLength": 120 },
+        "nis": { "type": "string", "description": "Student ID number (optional)", "maxLength": 40 },
+        "role": { "type": "string", "description": "admin or student", "pattern": "^(admin|student)$" },
+        "classIds": { "type": "array", "description": "Assigned class document IDs" },
+        "createdAt": { "type": "string", "description": "ISO 8601 creation timestamp" },
+        "updatedAt": { "type": "string", "description": "ISO 8601 update timestamp" }
+      },
+      "required": ["uid", "email", "displayName", "role", "classIds", "createdAt", "updatedAt"]
+    },
+    "ClassRoom": {
+      "title": "Class Room",
+      "description": "Student class group managed by Admin",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Class name", "maxLength": 80 },
+        "code": { "type": "string", "description": "Short join code", "maxLength": 20, "pattern": "^[A-Z0-9-]+$" },
+        "description": { "type": "string", "description": "Optional class description", "maxLength": 240 },
+        "createdBy": { "type": "string", "description": "Admin UID" },
+        "createdAt": { "type": "string", "description": "ISO 8601 timestamp" },
+        "updatedAt": { "type": "string", "description": "ISO 8601 timestamp" }
+      },
+      "required": ["name", "code", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Pre-registered Student Enrollment",
+      "description": "Pre-registered student email/NIS mapped to classes prior to or after Google Sign-In",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Lowercase student email", "maxLength": 200 },
+        "name": { "type": "string", "description": "Student full name", "maxLength": 120 },
+        "nis": { "type": "string", "description": "Student NIS", "maxLength": 40 },
+        "classIds": { "type": "array", "description": "Assigned class IDs" },
+        "linkedUid": { "type": "string", "description": "Linked Firebase Auth UID once signed in" },
+        "createdAt": { "type": "string", "description": "ISO 8601 timestamp" },
+        "updatedAt": { "type": "string", "description": "ISO 8601 timestamp" }
+      },
+      "required": ["email", "name", "classIds", "createdAt", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Exam metadata visible to assigned students and admins (excluding secret token)",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Exam title", "maxLength": 140 },
+        "description": { "type": "string", "description": "Instructions for students", "maxLength": 1000 },
+        "classIds": { "type": "array", "description": "Class IDs eligible to take this exam" },
+        "durationMinutes": { "type": "number", "description": "Exam duration in minutes (1-1440)" },
+        "startTime": { "type": "string", "description": "ISO 8601 schedule start" },
+        "endTime": { "type": "string", "description": "ISO 8601 schedule end" },
+        "status": { "type": "string", "description": "draft, published, or closed", "pattern": "^(draft|published|closed)$" },
+        "requireToken": { "type": "boolean", "description": "Whether entry token is required" },
+        "shuffleQuestions": { "type": "boolean", "description": "Randomize question order per student" },
+        "shuffleOptions": { "type": "boolean", "description": "Randomize option order per student" },
+        "maxTabSwitches": { "type": "number", "description": "Maximum allowed tab switch warnings (0 = unlimited)" },
+        "showResultToStudent": { "type": "boolean", "description": "Whether score is displayed to student after submit" },
+        "partialScoring": { "type": "boolean", "description": "Whether PG Kompleks and multi-statement Benar/Salah grant partial credit" },
+        "questionCount": { "type": "number", "description": "Number of questions in this exam" },
+        "totalPoints": { "type": "number", "description": "Sum of all question point weights" },
+        "createdBy": { "type": "string", "description": "Admin UID" },
+        "createdAt": { "type": "string", "description": "ISO 8601 timestamp" },
+        "updatedAt": { "type": "string", "description": "ISO 8601 timestamp" }
+      },
+      "required": ["title", "classIds", "durationMinutes", "startTime", "endTime", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ExamSecret": {
+      "title": "Exam Secret",
+      "description": "Server-only exam access token never exposed directly to client Firestore reads",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "description": "Associated exam ID" },
+        "token": { "type": "string", "description": "6-12 character exam entry token", "maxLength": 24 },
+        "updatedAt": { "type": "string", "description": "ISO 8601 timestamp" }
+      },
+      "required": ["examId", "token", "updatedAt"]
+    },
+    "Question": {
+      "title": "Exam Question",
+      "description": "Question prompt and choices (without answer keys) supporting pg_kompleks, benar_salah, and esai",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "description": "Associated exam ID" },
+        "order": { "type": "number", "description": "Display order index" },
+        "type": { "type": "string", "description": "pg_kompleks, benar_salah, or esai", "pattern": "^(pg_kompleks|benar_salah|esai)$" },
+        "promptHtml": { "type": "string", "description": "Sanitized HTML prompt", "maxLength": 40000 },
+        "imageId": { "type": "string", "description": "Optional embedded image ID" },
+        "points": { "type": "number", "description": "Point weight for this question" },
+        "options": { "type": "array", "description": "Options array for pg_kompleks: [{id, text}]" },
+        "statements": { "type": "array", "description": "Statements array for benar_salah: [{id, text}]" },
+        "rubric": { "type": "string", "description": "Grading rubric for esai (shown to admin only via backend)", "maxLength": 4000 },
+        "createdAt": { "type": "string", "description": "ISO 8601 timestamp" },
+        "updatedAt": { "type": "string", "description": "ISO 8601 timestamp" }
+      },
+      "required": ["examId", "order", "type", "promptHtml", "points", "createdAt", "updatedAt"]
+    },
+    "QuestionKey": {
+      "title": "Question Answer Key",
+      "description": "Server-only answer keys isolated from client Firestore access",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "description": "Associated exam ID" },
+        "questionId": { "type": "string", "description": "Associated question ID" },
+        "type": { "type": "string", "description": "pg_kompleks, benar_salah, or esai" },
+        "correctOptionIds": { "type": "array", "description": "Correct option IDs for pg_kompleks" },
+        "correctMap": { "type": "object", "description": "Map of statementId -> boolean for benar_salah" },
+        "sampleAnswer": { "type": "string", "description": "Reference essay answer / rubric for grading", "maxLength": 4000 },
+        "updatedAt": { "type": "string", "description": "ISO 8601 timestamp" }
+      },
+      "required": ["examId", "questionId", "type", "updatedAt"]
+    },
+    "Attempt": {
+      "title": "Student Exam Attempt",
+      "description": "Per-student exam session, answers, server-enforced deadline, and grading breakdown",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "description": "Exam ID" },
+        "examTitle": { "type": "string", "description": "Cached exam title" },
+        "studentUid": { "type": "string", "description": "Student Firebase Auth UID" },
+        "studentName": { "type": "string", "description": "Student display name" },
+        "studentEmail": { "type": "string", "description": "Student email" },
+        "studentNis": { "type": "string", "description": "Student NIS" },
+        "classIds": { "type": "array", "description": "Student class IDs at exam time" },
+        "status": { "type": "string", "description": "in_progress or submitted", "pattern": "^(in_progress|submitted)$" },
+        "startedAt": { "type": "string", "description": "Server ISO 8601 start time" },
+        "deadlineAt": { "type": "string", "description": "Server ISO 8601 hard deadline" },
+        "submittedAt": { "type": "string", "description": "Server ISO 8601 submit time" },
+        "answers": { "type": "object", "description": "Map of questionId -> answer payload" },
+        "flaggedIds": { "type": "array", "description": "Question IDs flagged as ragu-ragu" },
+        "questionOrder": { "type": "array", "description": "Deterministic/shuffled question IDs for this attempt" },
+        "optionOrders": { "type": "object", "description": "Map of questionId -> ordered option IDs" },
+        "tabSwitchCount": { "type": "number", "description": "Number of tab/window switches recorded" },
+        "answeredCount": { "type": "number", "description": "Count of answered questions" },
+        "totalQuestions": { "type": "number", "description": "Total questions in this attempt" },
+        "autoScore": { "type": "number", "description": "Points earned from PG Kompleks + Benar/Salah" },
+        "autoMaxScore": { "type": "number", "description": "Max points from auto-graded questions" },
+        "essayScore": { "type": "number", "description": "Points earned from graded essays" },
+        "essayMaxScore": { "type": "number", "description": "Max points from essay questions" },
+        "finalScore": { "type": "number", "description": "Normalized 0-100 score" },
+        "maxScore": { "type": "number", "description": "Total raw points possible" },
+        "essayGraded": { "type": "boolean", "description": "True when all essays are graded or no essays exist" },
+        "essayGrades": { "type": "object", "description": "Map of questionId -> {score, maxScore, feedback, gradedBy, gradedAt}" },
+        "questionBreakdown": { "type": "object", "description": "Per-question auto-grade results computed on submit" },
+        "clientUpdatedAt": { "type": "number", "description": "Client epoch ms of latest answer mutation" },
+        "lastSavedAt": { "type": "string", "description": "Server ISO 8601 last save timestamp" },
+        "updatedAt": { "type": "string", "description": "Server ISO 8601 timestamp" }
+      },
+      "required": ["examId", "studentUid", "status", "startedAt", "deadlineAt", "updatedAt"]
+    },
+    "QuestionImage": {
+      "title": "Question Image",
+      "description": "Uploaded question image stored safely in Firestore (server-served)",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "description": "Associated exam ID" },
+        "mimeType": { "type": "string", "description": "image/png, image/jpeg, or image/webp" },
+        "dataBase64": { "type": "string", "description": "Base64 image data (max 700 KB)" },
+        "uploadedBy": { "type": "string", "description": "Admin UID" },
+        "createdAt": { "type": "string", "description": "ISO 8601 timestamp" }
+      },
+      "required": ["examId", "mimeType", "dataBase64", "uploadedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "Authenticated users (admin and student profiles)"
+    },
+    "/classes/{classId}": {
+      "schema": "ClassRoom",
+      "description": "Classes managed by admin"
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": "Enrollment",
+      "description": "Pre-registered student email and class assignments"
+    },
+    "/exams/{examId}": {
+      "schema": "Exam",
+      "description": "Exam schedules, settings, and public metadata"
+    },
+    "/exam_secrets/{examId}": {
+      "schema": "ExamSecret",
+      "description": "Server-only exam access tokens"
+    },
+    "/questions/{questionId}": {
+      "schema": "Question",
+      "description": "Exam questions without answer keys"
+    },
+    "/question_keys/{questionId}": {
+      "schema": "QuestionKey",
+      "description": "Server-only answer keys for grading"
+    },
+    "/attempts/{attemptId}": {
+      "schema": "Attempt",
+      "description": "Isolated per-student exam attempts (id = examId_studentUid)"
+    },
+    "/images/{imageId}": {
+      "schema": "QuestionImage",
+      "description": "Server-managed question images"
+    }
+  }
+}

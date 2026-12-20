@@ -1,0 +1,90 @@
+rules_version = '2';
+
+// Assumed Data Model (synced with firebase-blueprint.json):
+// - /users/{uid}: { uid: string, email: string, displayName: string, nis: string, role: 'admin'|'student', classIds: list, createdAt: string, updatedAt: string }
+// - /classes/{classId}: { name: string, code: string, description: string, createdBy: string, createdAt: string, updatedAt: string }
+// - /enrollments/{enrollmentId}: { email: string, name: string, nis: string, classIds: list, linkedUid: string, createdAt: string, updatedAt: string }
+// - /exams/{examId}: { title: string, description: string, classIds: list, durationMinutes: number, startTime: string, endTime: string, status: string, requireToken: bool, shuffleQuestions: bool, shuffleOptions: bool, maxTabSwitches: number, showResultToStudent: bool, partialScoring: bool, questionCount: number, totalPoints: number, createdBy: string, createdAt: string, updatedAt: string }
+// - /exam_secrets/{examId}: { examId: string, token: string, updatedAt: string } (server-only)
+// - /questions/{questionId}: { examId: string, order: number, type: string, promptHtml: string, imageId: string, points: number, options: list, statements: list, rubric: string, createdAt: string, updatedAt: string }
+// - /question_keys/{questionId}: { examId: string, questionId: string, type: string, correctOptionIds: list, correctMap: map, sampleAnswer: string, updatedAt: string } (server-only)
+// - /attempts/{attemptId}: { examId: string, examTitle: string, studentUid: string, studentName: string, studentEmail: string, studentNis: string, classIds: list, status: string, startedAt: string, deadlineAt: string, submittedAt: string, answers: map, flaggedIds: list, questionOrder: list, optionOrders: map, tabSwitchCount: number, answeredCount: number, totalQuestions: number, autoScore: number, autoMaxScore: number, essayScore: number, essayMaxScore: number, finalScore: number, maxScore: number, essayGraded: bool, essayGrades: map, questionBreakdown: map, clientUpdatedAt: number, lastSavedAt: string, updatedAt: string }
+// - /images/{imageId}: { examId: string, mimeType: string, dataBase64: string, uploadedBy: string, createdAt: string } (server-only)
+//
+// Access Matrix:
+// All mutations go exclusively through server.js (Firebase Admin SDK) after Firebase ID token verification
+// so students can never escalate roles, read answer keys/tokens, or tamper with exam deadlines and scores.
+// - /users/{uid}: get = owner or admin; list = admin; create/update/delete = server only (false).
+// - /classes/{classId}: get/list = admin; create/update/delete = server only (false).
+// - /enrollments/{enrollmentId}: get/list = admin; create/update/delete = server only (false).
+// - /exams/{examId}: get/list = admin; create/update/delete = server only (false).
+// - /exam_secrets/{examId}: read/write = server only (false).
+// - /questions/{questionId}: get/list = admin; create/update/delete = server only (false).
+// - /question_keys/{questionId}: read/write = server only (false).
+// - /attempts/{attemptId}: get/list = admin or owning student (resource.data.studentUid == request.auth.uid); create/update/delete = server only (false).
+// - /images/{imageId}: read/write = server only (false).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'nadhifahaisyah99@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /classes/{classId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /enrollments/{enrollmentId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /exams/{examId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /exam_secrets/{examId} {
+      allow read, write: if false;
+    }
+
+    match /questions/{questionId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /question_keys/{questionId} {
+      allow read, write: if false;
+    }
+
+    match /attempts/{attemptId} {
+      allow get, list: if isAdmin() || (isAuthenticated() && resource.data.studentUid == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    match /images/{imageId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

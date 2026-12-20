@@ -1,0 +1,404 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import test from 'node:test';
+import PDFDocument from 'pdfkit';
+import {
+  computeAttemptScore,
+  gradeBenarSalah,
+  gradePgKompleks,
+  sanitizeRichHtml,
+  shuffleDeterministic,
+  validateQuestionPayload,
+} from '../lib/scoring.js';
+import { extractPdfText, generateQuestionsFromPdf } from '../lib/pdf-generator.js';
+import { generateCsvReport, generatePdfReport } from '../lib/report-export.js';
+import { createMemoryStore } from '../lib/store.js';
+import { createApp } from '../server.js';
+
+function makePdfBuffer(lines) {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument();
+    const chunks = [];
+    doc.on('data', (c) => chunks.push(c));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+    for (const line of lines) {
+      doc.text(line);
+    }
+    doc.end();
+  });
+}
+
+// ==================== 1. SCORING & SECURITY UNIT TESTS ====================
+test('gradePgKompleks handles exact, partial, over-selection penalty, and zero keys safely', () => {
+  // Exact match
+  assert.equal(gradePgKompleks(['A', 'C'], ['A', 'C'], 10, true), 10);
+  assert.equal(gradePgKompleks(['A', 'C'], ['A', 'C'], 10, false), 10);
+  // Partial match (1 of 2 correct, 0 wrong -> 50%)
+  assert.equal(gradePgKompleks(['A'], ['A', 'C'], 10, true), 5);
+  assert.equal(gradePgKompleks(['A'], ['A', 'C'], 10, false), 0);
+  // Anti-gaming penalty (2 correct + 2 wrong -> (2-2)/2 = 0)
+  assert.equal(gradePgKompleks(['A', 'B', 'C', 'D'], ['A', 'C'], 10, true), 0);
+  // 2 correct + 1 wrong -> (2-1)/2 = 50%
+  assert.equal(gradePgKompleks(['A', 'C', 'D'], ['A', 'C'], 10, true), 5);
+  // Edge cases: empty / zero key
+  assert.equal(gradePgKompleks([], ['A'], 10, true), 0);
+  assert.equal(gradePgKompleks(['A'], [], 10, true), 0);
+});
+
+test('gradeBenarSalah handles single statement, multi-statement, partial and strict modes', () => {
+  assert.equal(gradeBenarSalah({ S1: true }, { S1: true }, 10, true), 10);
+  assert.equal(gradeBenarSalah({ S1: false }, { S1: true }, 10, true), 0);
+  assert.equal(
+    gradeBenarSalah({ S1: true, S2: true, S3: false, S4: true }, { S1: true, S2: false, S3: false, S4: true }, 20, true),
+    15
+  );
+  assert.equal(
+    gradeBenarSalah({ S1: true, S2: true }, { S1: true, S2: false }, 20, false),
+    0
+  );
+  assert.equal(gradeBenarSalah({}, {}, 10, true), 0);
+});
+
+test('computeAttemptScore handles zero questions, mixed types, and ungraded essays safely', () => {
+  // Zero questions -> no NaN / division by zero
+  const empty = computeAttemptScore({ questions: [], keysById: new Map(), answers: {} });
+  assert.equal(empty.finalScore, 0);
+  assert.equal(empty.essayGraded, true);
+
+  const questions = [
+    { id: 'q1', type: 'pg_kompleks', points: 25, options: [{ id: 'A' }, { id: 'B' }, { id: 'C' }] },
+    { id: 'q2', type: 'benar_salah', points: 25, statements: [{ id: 'S1' }, { id: 'S2' }] },
+    { id: 'q3', type: 'esai', points: 50 },
+  ];
+  const keysById = new Map([
+    ['q1', { correctOptionIds: ['A', 'C'] }],
+    ['q2', { correctMap: { S1: true, S2: false } }],
+    ['q3', { sampleAnswer: 'Algoritma binary search' }],
+  ]);
+
+  const beforeEssay = computeAttemptScore({
+    questions,
+    keysById,
+    answers: { q1: ['A', 'C'], q2: { S1: true, S2: false }, q3: 'Binary search membagi dua data terurut.' },
+    essayGrades: {},
+    partialScoring: true,
+  });
+  assert.equal(beforeEssay.autoScore, 50);
+  assert.equal(beforeEssay.essayGraded, false);
+  assert.equal(beforeEssay.finalScore, 50);
+
+  const afterEssay = computeAttemptScore({
+    questions,
+    keysById,
+    answers: { q1: ['A', 'C'], q2: { S1: true, S2: false }, q3: 'Binary search membagi dua data terurut.' },
+    essayGrades: { q3: { score: 40 } },
+    partialScoring: true,
+  });
+  assert.equal(afterEssay.essayGraded, true);
+  assert.equal(afterEssay.essayScore, 40);
+  assert.equal(afterEssay.finalScore, 90);
+});
+
+test('sanitizeRichHtml blocks XSS scripts and external images while allowing internal /api/images/', () => {
+  const dirty = '<p>Halo</p><script>alert(1)</script><img src="https://evil.com/x.png" onerror="alert(2)"><img src="/api/images/abc123456789">';
+  const clean = sanitizeRichHtml(dirty);
+  assert.ok(!clean.includes('<script'));
+  assert.ok(!clean.includes('onerror'));
+  assert.ok(!clean.includes('evil.com'));
+  assert.ok(clean.includes('/api/images/abc123456789'));
+});
+
+test('shuffleDeterministic is reproducible for the same seed', () => {
+  const arr = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+  assert.deepEqual(shuffleDeterministic(arr, 'exam1:user1'), shuffleDeterministic(arr, 'exam1:user1'));
+  assert.equal(shuffleDeterministic(arr, 'exam1:user1').length, arr.length);
+});
+
+test('validateQuestionPayload rejects invalid questions across all 3 types', () => {
+  assert.equal(validateQuestionPayload({ type: 'pg_kompleks', promptHtml: 'Q', options: [{ id: 'A', text: '1' }], correctOptionIds: ['A'] }).valid, false);
+  assert.equal(validateQuestionPayload({ type: 'pg_kompleks', promptHtml: 'Q', options: [{ id: 'A', text: '1' }, { id: 'B', text: '2' }], correctOptionIds: [] }).valid, false);
+  assert.equal(validateQuestionPayload({ type: 'benar_salah', promptHtml: 'Q', statements: [{ id: 'S1', text: 'P1' }], correctMap: {} }).valid, false);
+  assert.equal(validateQuestionPayload({ type: 'esai', promptHtml: 'Jelaskan OOP', points: 20 }).valid, true);
+});
+
+// ==================== 2. PDF IMPORT & REPORT EXPORT TESTS ====================
+test('PDF pipeline extracts structured questions and handles empty/scanned PDFs gracefully', async () => {
+  const structuredPdf = await makePdfBuffer([
+    '1. Pilih semua struktur data linear berikut ini:',
+    'A. Array',
+    'B. Linked List',
+    'C. Binary Tree',
+    'D. Stack',
+    'Kunci: A, B, D',
+    '',
+    '2. [Benar/Salah] Tentukan pernyataan berikut:',
+    '- HTTP berjalan di atas lapisan aplikasi.',
+    '- RAM bersifat non-volatile.',
+    'Kunci: Benar, Salah',
+    '',
+    '3. Jelaskan perbedaan antara proses dan thread pada sistem operasi!',
+    'Rubrik: Proses memiliki ruang memori terpisah sedangkan thread berbagi memori.',
+  ]);
+
+  const res = await generateQuestionsFromPdf({ buffer: structuredPdf, counts: { pg_kompleks: 2, benar_salah: 1, esai: 1 } });
+  assert.equal(res.ok, true);
+  assert.equal(res.mode, 'structured_parser');
+  assert.equal(res.questions.length, 3);
+  assert.equal(res.questions[0].type, 'pg_kompleks');
+  assert.deepEqual(res.questions[0].correctOptionIds, ['A', 'B', 'D']);
+  assert.equal(res.questions[1].type, 'benar_salah');
+  assert.deepEqual(res.questions[1].correctMap, { S1: true, S2: false });
+  assert.equal(res.questions[2].type, 'esai');
+
+  // Empty / scanned PDF test
+  const emptyPdf = await makePdfBuffer(['']);
+  const emptyRes = await extractPdfText(emptyPdf);
+  assert.equal(emptyRes.ok, false);
+  assert.equal(emptyRes.code, 'PDF_NO_TEXT');
+});
+
+test('CSV and PDF exporters escape formulas and return valid PDF buffer', async () => {
+  const rows = [
+    {
+      studentName: '=CMD|calc',
+      studentNis: '202601',
+      studentEmail: 'siswa1@test.id',
+      examTitle: 'UTS Informatika',
+      status: 'submitted',
+      autoScore: 45,
+      autoMaxScore: 50,
+      essayScore: 40,
+      essayMaxScore: 50,
+      finalScore: 85,
+      essayGraded: true,
+      tabSwitchCount: 1,
+    },
+  ];
+  const csv = generateCsvReport(rows);
+  assert.ok(csv.includes("'=CMD|calc"));
+  const pdf = await generatePdfReport({ rows });
+  assert.equal(pdf.subarray(0, 5).toString('utf8'), '%PDF-');
+});
+
+// ==================== 3. END-TO-END & 30-CONCURRENT-STUDENT LOAD TEST ====================
+test('End-to-end API & 30 concurrent students start, auto-save, stale-retry guard, and 90 concurrent idempotent submits', async () => {
+  const store = createMemoryStore();
+  const fakeVerifyToken = async (token) => {
+    if (token === 'admin-token') {
+      return { uid: 'admin_1', email: 'nadhifahaisyah99@gmail.com', name: 'Ust Ahsan' };
+    }
+    const m = token.match(/^student-(\d+)$/);
+    if (m) {
+      const idx = m[1];
+      return { uid: `stu_${idx}`, email: `siswa${idx}@school.id`, name: `Siswa ${idx}` };
+    }
+    throw new Error('Invalid token');
+  };
+
+  const app = createApp({ store, verifyToken: fakeVerifyToken });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  const reqJson = async (method, urlPath, token, body) => {
+    const res = await fetch(`${baseUrl}${urlPath}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    return { status: res.status, data };
+  };
+
+  try {
+    // 1. Admin creates class & imports 30 students via CSV
+    const clsRes = await reqJson('POST', '/api/admin/classes', 'admin-token', {
+      name: 'Kelas 9A Informatika',
+      description: 'Kelas Ujian Serentak 30 Siswa',
+    });
+    assert.equal(clsRes.status, 201);
+    const classId = clsRes.data.classRoom.id;
+
+    const csvLines = ['Nama,Email,NIS'];
+    for (let i = 1; i <= 30; i++) {
+      csvLines.push(`Siswa ${i},siswa${i}@school.id,NIS${String(i).padStart(3, '0')}`);
+    }
+    const csvRes = await reqJson('POST', '/api/admin/students/import-csv', 'admin-token', {
+      csv: csvLines.join('\n'),
+      classId,
+    });
+    assert.equal(csvRes.status, 200);
+    assert.equal(csvRes.data.imported, 30);
+
+    // 2. Admin creates published exam with token & adds all 3 question types
+    const examRes = await reqJson('POST', '/api/admin/exams', 'admin-token', {
+      title: 'UTS CBT 30 Siswa',
+      classIds: [classId],
+      durationMinutes: 60,
+      startTime: new Date(Date.now() - 60000).toISOString(),
+      endTime: new Date(Date.now() + 3600000).toISOString(),
+      status: 'published',
+      requireToken: true,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      partialScoring: true,
+      showResultToStudent: true,
+    });
+    assert.equal(examRes.status, 201);
+    const examId = examRes.data.exam.id;
+    const examToken = examRes.data.exam.token;
+
+    const batchQRes = await reqJson('POST', `/api/admin/exams/${examId}/questions/batch`, 'admin-token', {
+      questions: [
+        {
+          type: 'pg_kompleks',
+          promptHtml: '<p>Pilih bahasa pemrograman bertipe statis:</p>',
+          points: 30,
+          options: [
+            { id: 'A', text: 'Go' },
+            { id: 'B', text: 'Rust' },
+            { id: 'C', text: 'Python' },
+            { id: 'D', text: 'JavaScript' },
+          ],
+          correctOptionIds: ['A', 'B'],
+        },
+        {
+          type: 'benar_salah',
+          promptHtml: '<p>Evaluasi pernyataan jaringan komputer:</p>',
+          points: 30,
+          statements: [
+            { id: 'S1', text: 'HTTPS menggunakan enkripsi TLS.' },
+            { id: 'S2', text: 'Port standar HTTP adalah 443.' },
+          ],
+          correctMap: { S1: true, S2: false },
+        },
+        {
+          type: 'esai',
+          promptHtml: '<p>Jelaskan fungsi indeks pada basis data!</p>',
+          points: 40,
+          rubric: 'Mempercepat query pencarian data pada tabel besar.',
+        },
+      ],
+    });
+    assert.equal(batchQRes.status, 201);
+    assert.equal(batchQRes.data.savedCount, 3);
+    const [qPg, qBs, qEsai] = batchQRes.data.questions;
+
+    // 3. Security checks: student blocked from admin API & wrong exam token
+    const forbidAdmin = await reqJson('GET', '/api/admin/exams', 'student-1');
+    assert.equal(forbidAdmin.status, 403);
+
+    const wrongToken = await reqJson('POST', `/api/student/attempts/${examId}/start`, 'student-1', {
+      token: 'WRONG1',
+    });
+    assert.equal(wrongToken.status, 403);
+
+    // 4. 30 CONCURRENT STUDENTS start exam simultaneously!
+    const startPromises = Array.from({ length: 30 }, (_, idx) =>
+      reqJson('POST', `/api/student/attempts/${examId}/start`, `student-${idx + 1}`, {
+        token: examToken,
+      })
+    );
+    const starts = await Promise.all(startPromises);
+    for (const s of starts) {
+      assert.equal(s.status, 200);
+      assert.equal(s.data.questions.length, 3);
+      // Answer keys & rubrics MUST NEVER leak to students
+      for (const q of s.data.questions) {
+        assert.equal(q.correctOptionIds, undefined);
+        assert.equal(q.correctMap, undefined);
+        assert.equal(q.rubric, undefined);
+        assert.equal(q.sampleAnswer, undefined);
+      }
+    }
+
+    // 5. 30 CONCURRENT STUDENTS auto-save answers simultaneously (2 waves)
+    const nowTs = Date.now();
+    const saveWave1 = Array.from({ length: 30 }, (_, idx) => {
+      const n = idx + 1;
+      return reqJson('PUT', `/api/student/attempts/${examId}/answers`, `student-${n}`, {
+        answers: {
+          [qPg.id]: n % 2 === 0 ? ['A', 'B'] : ['A'], // even = 30pts, odd = 15pts
+          [qBs.id]: { S1: true, S2: false }, // 30pts
+          [qEsai.id]: `Jawaban esai siswa ${n}: mempercepat query pencarian data pada tabel.`,
+        },
+        flaggedIds: [qEsai.id],
+        tabSwitchCount: n % 3,
+        clientUpdatedAt: nowTs + 2000,
+      });
+    });
+    const saveRes1 = await Promise.all(saveWave1);
+    for (const r of saveRes1) {
+      assert.equal(r.status, 200);
+      assert.equal(r.data.answeredCount, 3);
+    }
+
+    // 6. Stale out-of-order network retry MUST NOT overwrite newer answers
+    const staleRetry = await reqJson('PUT', `/api/student/attempts/${examId}/answers`, 'student-2', {
+      answers: { [qPg.id]: ['C'] },
+      clientUpdatedAt: nowTs + 500, // older timestamp!
+    });
+    assert.equal(staleRetry.status, 200);
+    assert.equal(staleRetry.data.staleIgnored, true);
+
+    // 7. 30 CONCURRENT STUDENTS × 3 RAPID SUBMIT CLICKS = 90 CONCURRENT SUBMIT REQUESTS!
+    const submitPromises = [];
+    for (let i = 1; i <= 30; i++) {
+      for (let click = 0; click < 3; click++) {
+        submitPromises.push(
+          reqJson('POST', `/api/student/attempts/${examId}/submit`, `student-${i}`, {})
+        );
+      }
+    }
+    const submitResults = await Promise.all(submitPromises);
+    for (const r of submitResults) {
+      assert.equal(r.status, 200);
+      assert.equal(r.data.ok, true);
+      assert.equal(r.data.result.status, 'submitted');
+    }
+
+    // Verify student-2 kept exact newer answer ['A','B'] = 30 + 30 = 60 autoScore (stale retry didn't corrupt!)
+    const attemptsRes = await reqJson('GET', `/api/admin/attempts?examId=${examId}`, 'admin-token');
+    assert.equal(attemptsRes.status, 200);
+    assert.equal(attemptsRes.data.attempts.length, 30);
+    const stu2 = attemptsRes.data.attempts.find((a) => a.studentUid === 'stu_2');
+    assert.equal(stu2.autoScore, 60);
+    assert.equal(stu2.essayGraded, false);
+    assert.equal(stu2.finalScore, 60);
+
+    // 8. Admin runs server-side batch essay grading across all 30 students
+    const batchGradeRes = await reqJson('POST', '/api/admin/attempts/grade-essays-batch', 'admin-token', {
+      examId,
+    });
+    assert.equal(batchGradeRes.status, 200);
+    assert.equal(batchGradeRes.data.gradedCount, 30);
+
+    const afterBatch = await reqJson('GET', `/api/admin/attempts?examId=${examId}`, 'admin-token');
+    for (const a of afterBatch.data.attempts) {
+      assert.equal(a.essayGraded, true);
+      assert.ok(a.finalScore > a.autoScore);
+    }
+
+    // 9. Admin exports PDF & CSV reports
+    const pdfReportRes = await fetch(`${baseUrl}/api/admin/reports/pdf?examId=${examId}`, {
+      headers: { Authorization: 'Bearer admin-token' },
+    });
+    assert.equal(pdfReportRes.status, 200);
+    const pdfBytes = Buffer.from(await pdfReportRes.arrayBuffer());
+    assert.equal(pdfBytes.subarray(0, 5).toString('utf8'), '%PDF-');
+
+    const csvReportRes = await fetch(`${baseUrl}/api/admin/reports/csv?examId=${examId}`, {
+      headers: { Authorization: 'Bearer admin-token' },
+    });
+    assert.equal(csvReportRes.status, 200);
+    const csvBody = await csvReportRes.text();
+    assert.ok(csvBody.includes('Siswa 30'));
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
