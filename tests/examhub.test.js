@@ -8,6 +8,7 @@ import {
   gradePgKompleks,
   sanitizeRichHtml,
   shuffleDeterministic,
+  toTitleCaseName,
   validateQuestionPayload,
 } from '../lib/scoring.js';
 import { extractPdfText, generateQuestionsFromPdf } from '../lib/pdf-generator.js';
@@ -487,19 +488,33 @@ test('Students joining KLS7, KLS8, KLS9 see ONLY exams assigned to their own cla
     const ex8 = await makeExam('Ujian MTK Kelas 8', c8.id);
     const ex9 = await makeExam('Ujian Bahasa Indonesia Kelas 9', c9.id);
 
+    // Step 0: New student does NOT inherit Google account display name
+    const sync7 = await reqJson('POST', '/api/auth/sync', 'stu-7', {});
+    assert.equal(sync7.data.user.nameConfirmed, false);
+    assert.equal(sync7.data.user.displayName, '');
+
+    // Step 1: Student enters messy-case full name -> normalized to Title Case
+    assert.equal(toTitleCaseName('  ahmad   FAHREZY  al-fatih '), 'Ahmad Fahrezy Al-Fatih');
+    const nameSave = await reqJson('PATCH', '/api/auth/profile', 'stu-7', {
+      displayName: '  budi   SANTOSO  al-hidayah ',
+      nis: '7001',
+    });
+    assert.equal(nameSave.status, 200);
+    assert.equal(nameSave.data.user.nameConfirmed, true);
+    assert.equal(nameSave.data.user.displayName, 'Budi Santoso Al-Hidayah');
+
     // Before entering class code, student sees 0 exams
     const beforeJoin = await reqJson('GET', '/api/student/exams', 'stu-7');
     assert.equal(beforeJoin.data.classes.length, 0);
     assert.equal(beforeJoin.data.exams.length, 0);
 
-    // Student 7 enters KLS7 -> auto-enrolled in Kelas 7, sees ONLY ex7
+    // Step 2: Student 7 enters KLS7 -> auto-enrolled in Kelas 7, sees ONLY ex7
     const join7 = await reqJson('POST', '/api/student/join-class', 'stu-7', {
       code: 'kls7',
-      displayName: 'Budi Kelas 7',
-      nis: '7001',
     });
     assert.equal(join7.status, 200);
     assert.equal(join7.data.classRoom.code, 'KLS7');
+    assert.equal(join7.data.user.displayName, 'Budi Santoso Al-Hidayah');
 
     const list7 = await reqJson('GET', '/api/student/exams', 'stu-7');
     assert.equal(list7.data.exams.length, 1);

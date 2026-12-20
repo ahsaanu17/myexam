@@ -11,6 +11,7 @@ import {
   sanitizePlainText,
   sanitizeStudentAnswers,
   shuffleDeterministic,
+  toTitleCaseName,
   validateQuestionPayload,
 } from './lib/scoring.js';
 import { generateQuestionsFromPdf, gradeEssayAnswer } from './lib/pdf-generator.js';
@@ -326,7 +327,14 @@ export function createApp({ store, verifyToken } = {}) {
     const profile = {
       uid,
       email,
-      displayName: sanitizePlainText(enrollment?.name || decoded.name || email.split('@')[0] || 'Pengguna', 120),
+      // For students, do NOT copy Google account name; require student to type their real full name in Step 1.
+      displayName:
+        role === 'admin'
+          ? toTitleCaseName(decoded.name || email.split('@')[0] || 'Admin', 120)
+          : enrollment?.name
+          ? toTitleCaseName(enrollment.name, 120)
+          : '',
+      nameConfirmed: role === 'admin',
       nis: sanitizePlainText(enrollment?.nis || '', 40),
       role,
       classIds: Array.isArray(enrollment?.classIds) ? [...new Set(enrollment.classIds)] : [],
@@ -429,14 +437,16 @@ export function createApp({ store, verifyToken } = {}) {
   });
 
   app.patch('/api/auth/profile', requireAuth, async (req, res) => {
-    const displayName = sanitizePlainText(req.body?.displayName ?? req.userProfile.displayName, 120);
-    const nis = sanitizePlainText(req.body?.nis ?? req.userProfile.nis, 40);
-    if (!displayName) {
-      return res.status(400).json({ error: 'Nama tampilan wajib diisi.' });
+    const rawName = req.body?.displayName !== undefined ? req.body.displayName : req.userProfile.displayName;
+    const displayName = toTitleCaseName(rawName, 120);
+    const nis = sanitizePlainText(req.body?.nis ?? req.userProfile.nis ?? '', 40);
+    if (!displayName || displayName.length < 2) {
+      return res.status(400).json({ error: 'Nama lengkap minimal 2 huruf wajib diisi.' });
     }
     const updated = {
       ...req.userProfile,
       displayName,
+      nameConfirmed: true,
       nis,
       updatedAt: nowIso(),
     };
@@ -805,7 +815,7 @@ export function createApp({ store, verifyToken } = {}) {
       startTime,
       endTime,
       status: ['draft', 'published', 'closed'].includes(req.body?.status) ? req.body.status : 'draft',
-      requireToken: req.body?.requireToken !== false,
+      requireToken: Boolean(req.body?.requireToken),
       shuffleQuestions: Boolean(req.body?.shuffleQuestions),
       shuffleOptions: Boolean(req.body?.shuffleOptions),
       maxTabSwitches: Math.max(0, Math.min(20, Math.floor(Number(req.body?.maxTabSwitches ?? 3)))),
@@ -1387,13 +1397,14 @@ export function createApp({ store, verifyToken } = {}) {
 
     const classIds = [...new Set([...(req.userProfile.classIds || []), cls.id])];
     const displayName = req.body?.displayName
-      ? sanitizePlainText(req.body.displayName, 120)
+      ? toTitleCaseName(req.body.displayName, 120)
       : req.userProfile.displayName;
     const nis = req.body?.nis !== undefined ? sanitizePlainText(req.body.nis, 40) : req.userProfile.nis;
 
     const updated = {
       ...req.userProfile,
       displayName: displayName || req.userProfile.displayName,
+      nameConfirmed: req.userProfile.nameConfirmed || Boolean(displayName),
       nis,
       classIds,
       updatedAt: nowIso(),

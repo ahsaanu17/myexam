@@ -31,6 +31,14 @@ function formatDateTime(iso) {
   });
 }
 
+function toTitleCase(str) {
+  const cleaned = String(str || '').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return '';
+  return cleaned
+    .toLocaleLowerCase('id-ID')
+    .replace(/(^|[\s\-'])(\p{L})/gu, (_m, sep, ch) => sep + ch.toLocaleUpperCase('id-ID'));
+}
+
 export default function StudentPortal({ userProfile, onProfileUpdated, onLogout, isAdminPreview, onBackToAdmin }) {
   const [exams, setExams] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -38,7 +46,16 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Join class / profile modal state
+  // Onboarding & profile state (do NOT pre-fill Google account name when unconfirmed)
+  const [onboardingStep, setOnboardingStep] = useState(() =>
+    userProfile.nameConfirmed && userProfile.displayName ? 'class' : 'name'
+  );
+  const [nameInput, setNameInput] = useState(() =>
+    userProfile.nameConfirmed ? userProfile.displayName || '' : ''
+  );
+  const [savingName, setSavingName] = useState(false);
+  const [nameError, setNameError] = useState('');
+
   const [classCode, setClassCode] = useState('');
   const [joining, setJoining] = useState(false);
   const [joinMsg, setJoinMsg] = useState('');
@@ -93,20 +110,42 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
     return () => unsub();
   }, [userProfile?.uid]);
 
-  const handleJoinClass = async (e, includeProfile = false) => {
+  // Step 1: Student enters full name -> auto-capitalized Title Case -> advances to Step 2 (Class Code)
+  const handleConfirmName = async (e) => {
+    e.preventDefault();
+    const formatted = toTitleCase(nameInput);
+    if (formatted.length < 2) {
+      setNameError('Masukkan nama lengkap Anda (minimal 2 huruf).');
+      return;
+    }
+    setSavingName(true);
+    setNameError('');
+    try {
+      const res = await apiFetch('/api/auth/profile', {
+        method: 'PATCH',
+        body: { displayName: formatted, nis: profileNis.trim() },
+      });
+      setNameInput(res.user.displayName);
+      setProfileName(res.user.displayName);
+      onProfileUpdated(res.user);
+      setOnboardingStep('class');
+    } catch (err) {
+      setNameError(err.message || 'Gagal menyimpan nama lengkap.');
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  // Step 2: Student enters class code (KLS7 / KLS8 / KLS9) -> auto-registered -> exams appear
+  const handleJoinClass = async (e) => {
     e.preventDefault();
     if (!classCode.trim()) return;
     setJoining(true);
     setJoinMsg('');
     try {
-      const payload = { code: classCode.trim().toUpperCase() };
-      if (includeProfile) {
-        payload.displayName = profileName.trim() || userProfile.displayName;
-        payload.nis = profileNis.trim();
-      }
       const res = await apiFetch('/api/student/join-class', {
         method: 'POST',
-        body: payload,
+        body: { code: classCode.trim().toUpperCase() },
       });
       setClassCode('');
       setJoinMsg(`Berhasil terdaftar di ${res.classRoom.name} (${res.classRoom.code})!`);
@@ -124,8 +163,9 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
     try {
       const res = await apiFetch('/api/auth/profile', {
         method: 'PATCH',
-        body: { displayName: profileName, nis: profileNis },
+        body: { displayName: toTitleCase(profileName), nis: profileNis },
       });
+      setProfileName(res.user.displayName);
       onProfileUpdated(res.user);
       setEditingProfile(false);
     } catch (err) {
@@ -193,7 +233,10 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
     );
   }
 
-  const needsClassOnboarding = !loading && !isAdminPreview && classes.length === 0;
+  const needsNameStep = !loading && !isAdminPreview && (!userProfile.nameConfirmed || !userProfile.displayName || onboardingStep === 'name');
+  const needsClassStep = !loading && !isAdminPreview && !needsNameStep && classes.length === 0;
+  const needsOnboarding = needsNameStep || needsClassStep;
+  const formattedPreview = toTitleCase(nameInput);
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] flex flex-col">
@@ -207,7 +250,8 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
             <div>
               <span className="font-display font-bold text-base block leading-tight">ExamHub Siswa</span>
               <span className="text-[11px] text-rose-100/90">
-                {userProfile.displayName} {userProfile.nis ? `· NIS ${userProfile.nis}` : ''}
+                {userProfile.displayName || userProfile.email}{' '}
+                {userProfile.nis ? `· NIS ${userProfile.nis}` : ''}
               </span>
             </div>
           </div>
@@ -222,13 +266,19 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
                 Kembali ke Portal Admin
               </button>
             )}
-            <button
-              onClick={() => setEditingProfile(true)}
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer hidden sm:inline-flex items-center gap-1.5"
-            >
-              <UserCheck className="w-3.5 h-3.5" />
-              Profil
-            </button>
+            {!needsOnboarding && (
+              <button
+                onClick={() => {
+                  setProfileName(userProfile.displayName || '');
+                  setProfileNis(userProfile.nis || '');
+                  setEditingProfile(true);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer hidden sm:inline-flex items-center gap-1.5"
+              >
+                <UserCheck className="w-3.5 h-3.5" />
+                Profil
+              </button>
+            )}
             <button
               onClick={onLogout}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
@@ -240,77 +290,153 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
         </div>
       </header>
 
-      {needsClassOnboarding ? (
+      {needsOnboarding ? (
         <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-          <div className="bg-white rounded-3xl border border-stone-200 shadow-lg max-w-md w-full p-7 sm:p-8 space-y-5">
-            <div className="text-center space-y-2">
-              <div className="w-14 h-14 rounded-2xl bg-rose-50 text-[#9F2D3A] flex items-center justify-center mx-auto">
-                <KeyRound className="w-7 h-7" />
-              </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#9F2D3A] block">
-                Pendaftaran Kelas Siswa
+          <div className="bg-white rounded-3xl border border-stone-200 shadow-lg max-w-md w-full p-7 sm:p-8 space-y-6">
+            {/* Step Indicator */}
+            <div className="flex items-center justify-center gap-3 text-xs font-bold">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${
+                  needsNameStep
+                    ? 'bg-[#9F2D3A] text-white'
+                    : 'bg-emerald-100 text-emerald-800'
+                }`}
+              >
+                {needsNameStep ? '1' : '✓'} Nama Lengkap
               </span>
-              <h1 className="font-display font-bold text-2xl text-slate-900">
-                Masukkan Kode Kelas Anda
-              </h1>
-              <p className="text-sm text-slate-600">
-                Setelah memasukkan kode kelas dari guru (misalnya <strong>KLS7</strong>, <strong>KLS8</strong>, atau{' '}
-                <strong>KLS9</strong>), Anda otomatis terdaftar dan ujian kelas Anda akan langsung muncul.
-              </p>
+              <span className="text-stone-300">→</span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${
+                  needsClassStep
+                    ? 'bg-[#9F2D3A] text-white'
+                    : 'bg-stone-100 text-stone-500'
+                }`}
+              >
+                2 Kode Kelas
+              </span>
             </div>
 
-            <form onSubmit={(e) => handleJoinClass(e, true)} className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Kode Kelas</label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={classCode}
-                  onChange={(e) => setClassCode(e.target.value.toUpperCase())}
-                  placeholder="KLS7 / KLS8 / KLS9"
-                  className="w-full rounded-2xl border-2 border-stone-300 focus:border-[#9F2D3A] focus:ring-2 focus:ring-rose-100 outline-none px-4 py-3.5 text-center font-mono font-bold text-xl tracking-[0.2em] uppercase"
-                />
+            {needsNameStep ? (
+              /* STEP 1: FULL NAME INPUT (NO GOOGLE NAME AUTO-FILL) */
+              <div className="space-y-5">
+                <div className="text-center space-y-1.5">
+                  <div className="w-14 h-14 rounded-2xl bg-rose-50 text-[#9F2D3A] flex items-center justify-center mx-auto">
+                    <UserCheck className="w-7 h-7" />
+                  </div>
+                  <h1 className="font-display font-bold text-2xl text-slate-900">
+                    Isi Nama Lengkap Anda
+                  </h1>
+                  <p className="text-sm text-slate-600">
+                    Ketik nama lengkap sesuai daftar absen sekolah (huruf awal tiap kata akan dirapikan otomatis).
+                  </p>
+                </div>
+
+                <form onSubmit={handleConfirmName} className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">Nama Lengkap</label>
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      value={nameInput}
+                      onChange={(e) => setNameInput(e.target.value)}
+                      placeholder="Contoh: Ahmad Fahrezy Pratama"
+                      className="w-full rounded-2xl border-2 border-stone-300 focus:border-[#9F2D3A] focus:ring-2 focus:ring-rose-100 outline-none px-4 py-3 text-base font-medium"
+                    />
+                    {formattedPreview && (
+                      <p className="text-xs text-emerald-700 mt-1.5 font-medium">
+                        Akan disimpan sebagai: <strong>{formattedPreview}</strong>
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 block mb-1">
+                      NIS / Nomor Induk (Opsional)
+                    </label>
+                    <input
+                      type="text"
+                      value={profileNis}
+                      onChange={(e) => setProfileNis(e.target.value)}
+                      placeholder="Opsional"
+                      className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+
+                  {nameError && (
+                    <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium">
+                      {nameError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={savingName || formattedPreview.length < 2}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-50"
+                  >
+                    {savingName && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {savingName ? 'Menyimpan Nama...' : 'Lanjut Masukkan Kode Kelas →'}
+                  </button>
+                </form>
               </div>
+            ) : (
+              /* STEP 2: CLASS CODE INPUT */
+              <div className="space-y-5">
+                <div className="text-center space-y-1.5">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mx-auto">
+                    <KeyRound className="w-7 h-7" />
+                  </div>
+                  <h1 className="font-display font-bold text-2xl text-slate-900">
+                    Halo, {userProfile.displayName}!
+                  </h1>
+                  <p className="text-sm text-slate-600">
+                    Sekarang masukkan <strong>Kode Kelas</strong> dari guru (misalnya <strong>KLS7</strong>,{' '}
+                    <strong>KLS8</strong>, atau <strong>KLS9</strong>) agar ujian kelas Anda muncul.
+                  </p>
+                </div>
 
-              <div className="grid sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-slate-600 block mb-1">Nama Lengkap</label>
-                  <input
-                    type="text"
-                    required
-                    value={profileName}
-                    onChange={(e) => setProfileName(e.target.value)}
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-slate-600 block mb-1">NIS (Opsional)</label>
-                  <input
-                    type="text"
-                    value={profileNis}
-                    onChange={(e) => setProfileNis(e.target.value)}
-                    placeholder="Nomor induk"
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-                  />
-                </div>
+                <form onSubmit={handleJoinClass} className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">Kode Kelas</label>
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      value={classCode}
+                      onChange={(e) => setClassCode(e.target.value.toUpperCase())}
+                      placeholder="KLS7 / KLS8 / KLS9"
+                      className="w-full rounded-2xl border-2 border-stone-300 focus:border-[#9F2D3A] focus:ring-2 focus:ring-rose-100 outline-none px-4 py-3.5 text-center font-mono font-bold text-xl tracking-[0.2em] uppercase"
+                    />
+                  </div>
+
+                  {joinMsg && (
+                    <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium">
+                      {joinMsg}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={joining || !classCode.trim()}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-50"
+                  >
+                    {joining && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {joining ? 'Mendaftarkan ke Kelas...' : 'Masuk ke Kelas & Lihat Ujian'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNameInput(userProfile.displayName || '');
+                      setOnboardingStep('name');
+                    }}
+                    className="w-full text-center text-xs font-semibold text-slate-500 hover:text-[#9F2D3A] cursor-pointer"
+                  >
+                    ← Ubah Nama Lengkap
+                  </button>
+                </form>
               </div>
-
-              {joinMsg && (
-                <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium">
-                  {joinMsg}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={joining || !classCode.trim()}
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-50"
-              >
-                {joining && <Loader2 className="w-4 h-4 animate-spin" />}
-                {joining ? 'Mendaftarkan ke Kelas...' : 'Masuk ke Kelas & Lihat Ujian'}
-              </button>
-            </form>
+            )}
           </div>
         </main>
       ) : (
@@ -354,7 +480,7 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
                 Masukkan kode kelas dari Admin (contoh: KLS7, KLS8, KLS9).
               </p>
             </div>
-            <form onSubmit={(e) => handleJoinClass(e, false)} className="mt-4 flex gap-2">
+            <form onSubmit={handleJoinClass} className="mt-4 flex gap-2">
               <input
                 type="text"
                 value={classCode}

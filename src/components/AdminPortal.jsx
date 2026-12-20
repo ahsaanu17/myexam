@@ -1633,7 +1633,7 @@ function ExamFormModal({ classes, initialExam, onSave, onClose }) {
     toDatetimeLocal(initialExam?.endTime || new Date(Date.now() + 7 * 86400000).toISOString())
   );
   const [status, setStatus] = useState(initialExam?.status || 'published');
-  const [requireToken, setRequireToken] = useState(initialExam?.requireToken ?? true);
+  const [requireToken, setRequireToken] = useState(initialExam?.requireToken ?? false);
   const [shuffleQuestions, setShuffleQuestions] = useState(initialExam?.shuffleQuestions ?? true);
   const [shuffleOptions, setShuffleOptions] = useState(initialExam?.shuffleOptions ?? true);
   const [partialScoring, setPartialScoring] = useState(initialExam?.partialScoring ?? true);
