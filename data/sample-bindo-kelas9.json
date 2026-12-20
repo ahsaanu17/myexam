@@ -1,9 +1,9 @@
 {
   "classRoom": {
-    "id": "kelas_9_bindo_sample",
-    "name": "Kelas 9 — Bahasa Indonesia",
-    "code": "BINDO-9A",
-    "description": "Kelas contoh dari Bank Soal Bahasa Indonesia Kelas 9 (Majas Perbandingan, Teks Rekon Kritis & Kata Serapan)"
+    "id": "kelas_9",
+    "name": "Kelas 9",
+    "code": "KLS9",
+    "description": "Kelas 9 (Kode masuk siswa: KLS9)"
   },
   "exam": {
     "id": "exam_bindo_kelas9_sample",

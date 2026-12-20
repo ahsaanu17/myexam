@@ -427,3 +427,100 @@ test('End-to-end API & 30 concurrent students start, auto-save, stale-retry guar
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+// ==================== 4. CLASS-CODE JOIN (KLS7 / KLS8 / KLS9) & STRICT EXAM ISOLATION ====================
+test('Students joining KLS7, KLS8, KLS9 see ONLY exams assigned to their own class', async () => {
+  const store = createMemoryStore();
+  const fakeVerifyToken = async (token) => {
+    if (token === 'admin-token') {
+      return { uid: 'admin_1', email: 'nadhifahaisyah99@gmail.com', name: 'Admin' };
+    }
+    if (token === 'stu-7') return { uid: 'u7', email: 'anak7@school.id', name: 'Siswa Tujuh' };
+    if (token === 'stu-8') return { uid: 'u8', email: 'anak8@school.id', name: 'Siswa Delapan' };
+    if (token === 'stu-9') return { uid: 'u9', email: 'anak9@school.id', name: 'Siswa Sembilan' };
+    throw new Error('Invalid token');
+  };
+
+  const app = createApp({ store, verifyToken: fakeVerifyToken });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  const reqJson = async (method, urlPath, token, body) => {
+    const res = await fetch(`${baseUrl}${urlPath}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: res.status, data: await res.json().catch(() => ({})) };
+  };
+
+  try {
+    const c7 = (await reqJson('POST', '/api/admin/classes', 'admin-token', { name: 'Kelas 7', code: 'KLS7' })).data.classRoom;
+    const c8 = (await reqJson('POST', '/api/admin/classes', 'admin-token', { name: 'Kelas 8', code: 'KLS8' })).data.classRoom;
+    const c9 = (await reqJson('POST', '/api/admin/classes', 'admin-token', { name: 'Kelas 9', code: 'KLS9' })).data.classRoom;
+
+    const makeExam = async (title, classId) => {
+      const ex = (
+        await reqJson('POST', '/api/admin/exams', 'admin-token', {
+          title,
+          classIds: [classId],
+          durationMinutes: 45,
+          startTime: new Date(Date.now() - 60000).toISOString(),
+          endTime: new Date(Date.now() + 3600000).toISOString(),
+          status: 'published',
+          requireToken: false,
+        })
+      ).data.exam;
+      await reqJson('POST', `/api/admin/exams/${ex.id}/questions`, 'admin-token', {
+        type: 'esai',
+        promptHtml: `<p>Soal untuk ${title}</p>`,
+        points: 100,
+      });
+      return ex;
+    };
+
+    const ex7 = await makeExam('Ujian IPA Kelas 7', c7.id);
+    const ex8 = await makeExam('Ujian MTK Kelas 8', c8.id);
+    const ex9 = await makeExam('Ujian Bahasa Indonesia Kelas 9', c9.id);
+
+    // Before entering class code, student sees 0 exams
+    const beforeJoin = await reqJson('GET', '/api/student/exams', 'stu-7');
+    assert.equal(beforeJoin.data.classes.length, 0);
+    assert.equal(beforeJoin.data.exams.length, 0);
+
+    // Student 7 enters KLS7 -> auto-enrolled in Kelas 7, sees ONLY ex7
+    const join7 = await reqJson('POST', '/api/student/join-class', 'stu-7', {
+      code: 'kls7',
+      displayName: 'Budi Kelas 7',
+      nis: '7001',
+    });
+    assert.equal(join7.status, 200);
+    assert.equal(join7.data.classRoom.code, 'KLS7');
+
+    const list7 = await reqJson('GET', '/api/student/exams', 'stu-7');
+    assert.equal(list7.data.exams.length, 1);
+    assert.equal(list7.data.exams[0].id, ex7.id);
+
+    // Student 7 CANNOT start Kelas 9 exam directly -> 403 Forbidden
+    const crossClass = await reqJson('POST', `/api/student/attempts/${ex9.id}/start`, 'stu-7', {});
+    assert.equal(crossClass.status, 403);
+
+    // Student 8 enters KLS8 -> sees ONLY ex8
+    await reqJson('POST', '/api/student/join-class', 'stu-8', { code: 'KLS8' });
+    const list8 = await reqJson('GET', '/api/student/exams', 'stu-8');
+    assert.equal(list8.data.exams.length, 1);
+    assert.equal(list8.data.exams[0].id, ex8.id);
+
+    // Student 9 enters KLS9 -> sees ONLY ex9
+    await reqJson('POST', '/api/student/join-class', 'stu-9', { code: 'KLS9' });
+    const list9 = await reqJson('GET', '/api/student/exams', 'stu-9');
+    assert.equal(list9.data.exams.length, 1);
+    assert.equal(list9.data.exams[0].id, ex9.id);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

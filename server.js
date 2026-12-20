@@ -120,31 +120,56 @@ export function createApp({ store, verifyToken } = {}) {
   }
 
   /**
-   * Idempotently seed the 32-question Bahasa Indonesia Kelas 9 sample exam into Firestore
-   * so both Admin and Student portals have the real exam ready immediately.
+   * Idempotently seed default classes Kelas 7 (KLS7), Kelas 8 (KLS8), Kelas 9 (KLS9)
+   * and attach the 32-question Bahasa Indonesia Kelas 9 sample exam strictly to Kelas 9.
    */
   async function ensureSampleExamSeeded() {
     if (!sampleExamBundle) return;
-    const existingExam = await dataStore.getDoc('exams', sampleExamBundle.exam.id);
-    if (existingExam) return;
-
     const now = nowIso();
-    const cls = sampleExamBundle.classRoom;
-    await dataStore.setDoc(
-      'classes',
-      cls.id,
-      {
-        name: cls.name,
-        code: cls.code,
-        description: cls.description,
-        createdBy: 'system_seed',
-        createdAt: now,
-        updatedAt: now,
-      },
-      true
-    );
+
+    const defaultClasses = [
+      { id: 'kelas_7', name: 'Kelas 7', code: 'KLS7', description: 'Kelas 7 · Gunakan kode KLS7 untuk bergabung' },
+      { id: 'kelas_8', name: 'Kelas 8', code: 'KLS8', description: 'Kelas 8 · Gunakan kode KLS8 untuk bergabung' },
+      { id: 'kelas_9', name: 'Kelas 9', code: 'KLS9', description: 'Kelas 9 · Gunakan kode KLS9 untuk bergabung' },
+    ];
+
+    for (const c of defaultClasses) {
+      const existingCls = await dataStore.getDoc('classes', c.id);
+      if (!existingCls) {
+        await dataStore.setDoc(
+          'classes',
+          c.id,
+          {
+            name: c.name,
+            code: c.code,
+            description: c.description,
+            createdBy: 'system_seed',
+            createdAt: now,
+            updatedAt: now,
+          },
+          false
+        );
+      }
+    }
+
+    // Clean up legacy demo class ID if present from earlier seed
+    const legacyCls = await dataStore.getDoc('classes', 'kelas_9_bindo_sample');
+    if (legacyCls) {
+      await dataStore.deleteDoc('classes', 'kelas_9_bindo_sample');
+    }
 
     const ex = sampleExamBundle.exam;
+    const existingExam = await dataStore.getDoc('exams', ex.id);
+    if (existingExam) {
+      // Ensure existing sample exam is cleanly linked to kelas_9 (not legacy id)
+      if ((existingExam.classIds || []).includes('kelas_9_bindo_sample')) {
+        const nextClassIds = [...new Set((existingExam.classIds || []).filter((id) => id !== 'kelas_9_bindo_sample').concat('kelas_9'))];
+        await dataStore.setDoc('exams', ex.id, { classIds: nextClassIds, updatedAt: now }, true);
+        invalidateExamCache(ex.id);
+      }
+      return;
+    }
+
     const qs = sampleExamBundle.questions || [];
     const totalPoints = qs.reduce((sum, q) => sum + Number(q.points || 0), 0);
 
@@ -154,7 +179,7 @@ export function createApp({ store, verifyToken } = {}) {
       {
         title: ex.title,
         description: ex.description,
-        classIds: [cls.id],
+        classIds: ['kelas_9'],
         durationMinutes: ex.durationMinutes,
         startTime: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
         endTime: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
@@ -237,6 +262,7 @@ export function createApp({ store, verifyToken } = {}) {
 
   /**
    * Ensure user profile exists in Firestore and auto-link pre-registered enrollment by email.
+   * New students start with classIds = [] (unless pre-registered by Admin) and join via class code (KLS7/KLS8/KLS9).
    */
   async function ensureUserProfile(decoded) {
     await triggerSampleSeedOnce();
@@ -244,7 +270,6 @@ export function createApp({ store, verifyToken } = {}) {
     const email = String(decoded.email || '').trim().toLowerCase();
     const existing = await dataStore.getDoc('users', uid);
 
-    // Check pre-registered enrollment by email
     const enrollments = email
       ? await dataStore.listDocs('enrollments', [{ field: 'email', op: '==', value: email }])
       : [];
@@ -256,6 +281,12 @@ export function createApp({ store, verifyToken } = {}) {
 
       if (BOOTSTRAP_ADMIN_EMAILS.has(email) && updated.role !== 'admin') {
         updated.role = 'admin';
+        changed = true;
+      }
+
+      // Clean legacy demo classId if present
+      if ((updated.classIds || []).includes('kelas_9_bindo_sample')) {
+        updated.classIds = (updated.classIds || []).filter((id) => id !== 'kelas_9_bindo_sample');
         changed = true;
       }
 
@@ -281,7 +312,6 @@ export function createApp({ store, verifyToken } = {}) {
       return updated;
     }
 
-    // First-time sign-in: determine role
     let role = 'student';
     if (BOOTSTRAP_ADMIN_EMAILS.has(email)) {
       role = 'admin';
@@ -292,10 +322,6 @@ export function createApp({ store, verifyToken } = {}) {
       }
     }
 
-    const defaultClassIds =
-      role === 'student' && sampleExamBundle && dataStore.mode === 'firestore'
-        ? [sampleExamBundle.classRoom.id]
-        : [];
     const now = nowIso();
     const profile = {
       uid,
@@ -303,7 +329,7 @@ export function createApp({ store, verifyToken } = {}) {
       displayName: sanitizePlainText(enrollment?.name || decoded.name || email.split('@')[0] || 'Pengguna', 120),
       nis: sanitizePlainText(enrollment?.nis || '', 40),
       role,
-      classIds: [...new Set([...(Array.isArray(enrollment?.classIds) ? enrollment.classIds : []), ...defaultClassIds])],
+      classIds: Array.isArray(enrollment?.classIds) ? [...new Set(enrollment.classIds)] : [],
       createdAt: now,
       updatedAt: now,
     };
@@ -1347,14 +1373,31 @@ export function createApp({ store, verifyToken } = {}) {
 
   // ==================== STUDENT PORTAL & EXAM ENGINE ====================
   app.post('/api/student/join-class', requireAuth, async (req, res) => {
-    const code = sanitizePlainText(req.body?.code || '', 24).toUpperCase();
-    if (!code) return res.status(400).json({ error: 'Kode kelas wajib diisi.' });
+    const code = sanitizePlainText(req.body?.code || '', 24)
+      .toUpperCase()
+      .replace(/\s+/g, '');
+    if (!code) return res.status(400).json({ error: 'Kode kelas wajib diisi (contoh: KLS7, KLS8, atau KLS9).' });
     const matches = await dataStore.listDocs('classes', [{ field: 'code', op: '==', value: code }]);
     const cls = matches[0];
-    if (!cls) return res.status(404).json({ error: 'Kode kelas tidak ditemukan.' });
+    if (!cls) {
+      return res.status(404).json({
+        error: `Kode kelas "${code}" tidak ditemukan. Periksa kembali kode dari guru/admin (contoh: KLS7, KLS8, KLS9).`,
+      });
+    }
 
     const classIds = [...new Set([...(req.userProfile.classIds || []), cls.id])];
-    const updated = { ...req.userProfile, classIds, updatedAt: nowIso() };
+    const displayName = req.body?.displayName
+      ? sanitizePlainText(req.body.displayName, 120)
+      : req.userProfile.displayName;
+    const nis = req.body?.nis !== undefined ? sanitizePlainText(req.body.nis, 40) : req.userProfile.nis;
+
+    const updated = {
+      ...req.userProfile,
+      displayName: displayName || req.userProfile.displayName,
+      nis,
+      classIds,
+      updatedAt: nowIso(),
+    };
     await dataStore.setDoc('users', req.userProfile.uid, updated, true);
     res.json({ ok: true, classRoom: cls, user: updated });
   });

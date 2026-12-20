@@ -93,18 +93,23 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
     return () => unsub();
   }, [userProfile?.uid]);
 
-  const handleJoinClass = async (e) => {
+  const handleJoinClass = async (e, includeProfile = false) => {
     e.preventDefault();
     if (!classCode.trim()) return;
     setJoining(true);
     setJoinMsg('');
     try {
+      const payload = { code: classCode.trim().toUpperCase() };
+      if (includeProfile) {
+        payload.displayName = profileName.trim() || userProfile.displayName;
+        payload.nis = profileNis.trim();
+      }
       const res = await apiFetch('/api/student/join-class', {
         method: 'POST',
-        body: { code: classCode.trim().toUpperCase() },
+        body: payload,
       });
       setClassCode('');
-      setJoinMsg(`Berhasil bergabung ke kelas ${res.classRoom.name}!`);
+      setJoinMsg(`Berhasil terdaftar di ${res.classRoom.name} (${res.classRoom.code})!`);
       onProfileUpdated(res.user);
       loadExams();
     } catch (err) {
@@ -188,6 +193,8 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
     );
   }
 
+  const needsClassOnboarding = !loading && !isAdminPreview && classes.length === 0;
+
   return (
     <div className="min-h-screen bg-[#FAF8F3] flex flex-col">
       {/* Topbar */}
@@ -233,7 +240,81 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+      {needsClassOnboarding ? (
+        <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
+          <div className="bg-white rounded-3xl border border-stone-200 shadow-lg max-w-md w-full p-7 sm:p-8 space-y-5">
+            <div className="text-center space-y-2">
+              <div className="w-14 h-14 rounded-2xl bg-rose-50 text-[#9F2D3A] flex items-center justify-center mx-auto">
+                <KeyRound className="w-7 h-7" />
+              </div>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#9F2D3A] block">
+                Pendaftaran Kelas Siswa
+              </span>
+              <h1 className="font-display font-bold text-2xl text-slate-900">
+                Masukkan Kode Kelas Anda
+              </h1>
+              <p className="text-sm text-slate-600">
+                Setelah memasukkan kode kelas dari guru (misalnya <strong>KLS7</strong>, <strong>KLS8</strong>, atau{' '}
+                <strong>KLS9</strong>), Anda otomatis terdaftar dan ujian kelas Anda akan langsung muncul.
+              </p>
+            </div>
+
+            <form onSubmit={(e) => handleJoinClass(e, true)} className="space-y-4">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Kode Kelas</label>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  value={classCode}
+                  onChange={(e) => setClassCode(e.target.value.toUpperCase())}
+                  placeholder="KLS7 / KLS8 / KLS9"
+                  className="w-full rounded-2xl border-2 border-stone-300 focus:border-[#9F2D3A] focus:ring-2 focus:ring-rose-100 outline-none px-4 py-3.5 text-center font-mono font-bold text-xl tracking-[0.2em] uppercase"
+                />
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1">Nama Lengkap</label>
+                  <input
+                    type="text"
+                    required
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1">NIS (Opsional)</label>
+                  <input
+                    type="text"
+                    value={profileNis}
+                    onChange={(e) => setProfileNis(e.target.value)}
+                    placeholder="Nomor induk"
+                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              {joinMsg && (
+                <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium">
+                  {joinMsg}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={joining || !classCode.trim()}
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-50"
+              >
+                {joining && <Loader2 className="w-4 h-4 animate-spin" />}
+                {joining ? 'Mendaftarkan ke Kelas...' : 'Masuk ke Kelas & Lihat Ujian'}
+              </button>
+            </form>
+          </div>
+        </main>
+      ) : (
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
         {/* Welcome + Join Class Banner */}
         <section className="grid lg:grid-cols-12 gap-5">
           <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-stone-200/90 shadow-xs">
@@ -244,22 +325,22 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
               Halo, {userProfile.displayName}!
             </h1>
             <p className="text-sm text-slate-600 mt-1">
-              Pilih ujian yang tersedia di bawah ini. Seluruh jawaban Anda akan direkam otomatis di perangkat dan
-              disinkronkan ke server sehingga tetap aman meski jaringan terganggu.
+              Berikut adalah daftar ujian yang menjadi tanggungan kelas Anda. Jawaban direkam otomatis di perangkat dan
+              disinkronkan ke server agar tetap aman saat jaringan terganggu.
             </p>
             <div className="flex flex-wrap items-center gap-2 mt-4">
-              <span className="text-xs font-semibold text-slate-500">Kelas Anda:</span>
+              <span className="text-xs font-semibold text-slate-500">Kelas Terdaftar:</span>
               {classes.length === 0 ? (
                 <span className="text-xs text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
-                  Belum terdaftar di kelas — masukkan kode kelas di samping
+                  Mode Pratinjau Admin (menampilkan semua ujian)
                 </span>
               ) : (
                 classes.map((c) => (
                   <span
                     key={c.id}
-                    className="text-xs font-semibold text-[#7F1F2B] bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200"
+                    className="text-xs font-bold text-[#7F1F2B] bg-rose-50 px-3 py-1 rounded-full border border-rose-200"
                   >
-                    {c.name}
+                    {c.name} ({c.code})
                   </span>
                 ))
               )}
@@ -268,17 +349,17 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
 
           <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-stone-200/90 shadow-xs flex flex-col justify-between">
             <div>
-              <h2 className="font-display font-bold text-base text-slate-900">Gabung Kelas Baru</h2>
+              <h2 className="font-display font-bold text-base text-slate-900">Gabung Kelas Lain</h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Masukkan kode kelas dari Admin untuk memunculkan ujian kelas Anda.
+                Masukkan kode kelas dari Admin (contoh: KLS7, KLS8, KLS9).
               </p>
             </div>
-            <form onSubmit={handleJoinClass} className="mt-4 flex gap-2">
+            <form onSubmit={(e) => handleJoinClass(e, false)} className="mt-4 flex gap-2">
               <input
                 type="text"
                 value={classCode}
                 onChange={(e) => setClassCode(e.target.value.toUpperCase())}
-                placeholder="Contoh: XI-A1B2"
+                placeholder="Contoh: KLS9"
                 className="flex-1 rounded-xl border border-stone-300 px-3.5 py-2 text-sm font-mono uppercase focus:border-[#9F2D3A] focus:ring-2 focus:ring-rose-100 outline-none"
               />
               <button
@@ -489,6 +570,7 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
           )}
         </section>
       </main>
+      )}
 
       {/* Token Verification Modal */}
       {tokenModalExam && (

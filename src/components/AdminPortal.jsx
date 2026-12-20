@@ -49,6 +49,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
 
   // Class & Student forms
   const [newClassName, setNewClassName] = useState('');
+  const [newClassCode, setNewClassCode] = useState('');
   const [newClassDesc, setNewClassDesc] = useState('');
   const [selectedClassId, setSelectedClassId] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
@@ -173,9 +174,14 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
     try {
       const res = await apiFetch('/api/admin/classes', {
         method: 'POST',
-        body: { name: newClassName.trim(), description: newClassDesc.trim() },
+        body: {
+          name: newClassName.trim(),
+          code: newClassCode.trim().toUpperCase(),
+          description: newClassDesc.trim(),
+        },
       });
       setNewClassName('');
+      setNewClassCode('');
       setNewClassDesc('');
       setSelectedClassId(res.classRoom.id);
       notify(`Kelas "${res.classRoom.name}" berhasil dibuat (Kode: ${res.classRoom.code}).`);
@@ -568,24 +574,34 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                   <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-xs">
                     <h2 className="font-display font-bold text-lg text-slate-900 mb-3">Buat Kelas Baru</h2>
                     <form onSubmit={handleCreateClass} className="grid sm:grid-cols-12 gap-3 items-end">
-                      <div className="sm:col-span-5">
+                      <div className="sm:col-span-4">
                         <label className="text-xs font-semibold text-slate-600 block mb-1">Nama Kelas</label>
                         <input
                           type="text"
                           required
                           value={newClassName}
                           onChange={(e) => setNewClassName(e.target.value)}
-                          placeholder="Contoh: Kelas 8A — Matematika"
+                          placeholder="Contoh: Kelas 7"
                           className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
                         />
                       </div>
-                      <div className="sm:col-span-5">
-                        <label className="text-xs font-semibold text-slate-600 block mb-1">Keterangan (Opsional)</label>
+                      <div className="sm:col-span-3">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">Kode Kelas</label>
+                        <input
+                          type="text"
+                          value={newClassCode}
+                          onChange={(e) => setNewClassCode(e.target.value.toUpperCase())}
+                          placeholder="KLS7 (opsional)"
+                          className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm font-mono uppercase"
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">Keterangan</label>
                         <input
                           type="text"
                           value={newClassDesc}
                           onChange={(e) => setNewClassDesc(e.target.value)}
-                          placeholder="Semester Ganjil 2026"
+                          placeholder="Opsional"
                           className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
                         />
                       </div>
