@@ -74,7 +74,7 @@ export default function LandingView({ onSignIn, onOpenSamplePreview, loadingPrev
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-200 text-[#6B1A24] font-bold text-sm sm:text-base shadow-lg transition cursor-pointer disabled:opacity-60"
                 >
                   <BookOpen className="w-5 h-5" />
-                  {loadingPreview ? 'Memuat 32 Soal...' : 'Lihat Contoh Soal (POV Siswa)'}
+                  {loadingPreview ? 'Memuat 10 Soal...' : 'Lihat Contoh Teka-Teki (POV Siswa)'}
                 </button>
                 <button
                   onClick={onSignIn}

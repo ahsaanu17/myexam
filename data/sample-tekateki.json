@@ -1,0 +1,190 @@
+{
+  "classRoom": {
+    "id": "kelas_9",
+    "name": "Kelas 9",
+    "code": "KLS9",
+    "description": "Kelas 9 · Gunakan kode KLS9 untuk bergabung"
+  },
+  "exam": {
+    "id": "exam_tekateki_sample",
+    "title": "Tantangan Teka-Teki & Logika (10 Soal)",
+    "description": "Uji ketelitian dan penalaranmu lewat 10 soal teka-teki seru: 4 Pilihan Ganda Kompleks, 4 Benar/Salah, dan 2 Esai.",
+    "durationMinutes": 30,
+    "status": "published",
+    "requireToken": false,
+    "token": "TEKA10",
+    "shuffleQuestions": false,
+    "shuffleOptions": false,
+    "maxTabSwitches": 3,
+    "showResultToStudent": true,
+    "partialScoring": true
+  },
+  "questions": [
+    {
+      "order": 1,
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teka-Teki 1: Benda Misterius</strong></p><p>“Aku punya banyak kota tetapi tak punya rumah, punya gunung tetapi tak punya pohon, punya sungai tetapi tak punya air, dan punya jalan tetapi tak ada mobil yang lewat.”</p></blockquote><p>Berdasarkan teka-teki di atas, pilih <strong>semua</strong> pernyataan yang benar tentang benda yang dimaksud!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [
+        { "id": "A", "text": "Benda yang dimaksud adalah Peta." },
+        { "id": "B", "text": "Benda tersebut adalah televisi siaran berita." },
+        { "id": "C", "text": "Benda tersebut menggambarkan simbol gunung, sungai, dan kota pada bidang datar." },
+        { "id": "D", "text": "Benda tersebut dapat ditemukan dalam bentuk cetak maupun aplikasi digital." }
+      ],
+      "correctOptionIds": ["A", "C", "D"],
+      "statements": [],
+      "correctMap": {},
+      "rubric": "",
+      "sampleAnswer": ""
+    },
+    {
+      "order": 2,
+      "type": "pg_kompleks",
+      "promptHtml": "<p>Perhatikan barisan angka teka-teki berikut: <code>2, 6, 12, 20, 30, ...</code></p><p>Pilih <strong>semua</strong> pernyataan yang benar mengenai pola barisan tersebut!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [
+        { "id": "A", "text": "Selisih antar angka berturut-turut adalah 4, 6, 8, 10 (selalu bertambah 2)." },
+        { "id": "B", "text": "Angka berikutnya setelah 30 adalah 40." },
+        { "id": "C", "text": "Angka berikutnya setelah 30 adalah 42." },
+        { "id": "D", "text": "Setiap angka adalah hasil kali dua bilangan berurutan (1×2, 2×3, 3×4, dst.)." }
+      ],
+      "correctOptionIds": ["A", "C", "D"],
+      "statements": [],
+      "correctMap": {},
+      "rubric": "",
+      "sampleAnswer": ""
+    },
+    {
+      "order": 3,
+      "type": "pg_kompleks",
+      "promptHtml": "<p>Dalam sebuah lomba lari maraton, kamu berlari cepat lalu berhasil <strong>menyalip pelari yang berada di posisi ke-2</strong>.</p><p>Pilih <strong>semua</strong> pernyataan yang tepat tentang posisimu sekarang!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [
+        { "id": "A", "text": "Kamu sekarang menempati posisi ke-1." },
+        { "id": "B", "text": "Kamu sekarang menempati posisi ke-2." },
+        { "id": "C", "text": "Pelari yang baru saja kamu salip turun ke posisi ke-3." },
+        { "id": "D", "text": "Kamu masih perlu menyalip 1 orang lagi untuk menjadi juara pertama." }
+      ],
+      "correctOptionIds": ["B", "C", "D"],
+      "statements": [],
+      "correctMap": {},
+      "rubric": "",
+      "sampleAnswer": ""
+    },
+    {
+      "order": 4,
+      "type": "pg_kompleks",
+      "promptHtml": "<p>Kamu masuk ke sebuah pondok gelap di malam hari sambil membawa hanya <strong>1 batang korek api</strong>. Di dalam pondok terdapat lilin, lampu minyak, dan tumpukan kayu bakar di perapian.</p><p>Pilih <strong>semua</strong> kesimpulan yang logis!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [
+        { "id": "A", "text": "Benda yang harus pertama kali dinyalakan adalah korek api itu sendiri." },
+        { "id": "B", "text": "Lilin pasti bisa menyala lebih dulu sebelum korek api digesek." },
+        { "id": "C", "text": "Tanpa menyalakan korek api terlebih dahulu, lilin maupun lampu minyak tidak bisa menyala." },
+        { "id": "D", "text": "Setelah korek api menyala, barulah kamu memilih menyalakan lilin atau lampu minyak." }
+      ],
+      "correctOptionIds": ["A", "C", "D"],
+      "statements": [],
+      "correctMap": {},
+      "rubric": "",
+      "sampleAnswer": ""
+    },
+    {
+      "order": 5,
+      "type": "benar_salah",
+      "promptHtml": "<p><strong>Teka-Teki Kalender & Waktu:</strong> Tentukan apakah setiap pernyataan di bawah ini <strong>Benar</strong> atau <strong>Salah</strong>!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "correctOptionIds": [],
+      "statements": [
+        { "id": "S1", "text": "Semua bulan dalam kalender Masehi memiliki tanggal 28." },
+        { "id": "S2", "text": "Jika hari ini hari Rabu, maka tepat 7 hari lagi adalah hari Kamis." },
+        { "id": "S3", "text": "Pada jam analog normal, jarum pendek dan jarum panjang tepat berimpit pada pukul 12.00." }
+      ],
+      "correctMap": { "S1": true, "S2": false, "S3": true },
+      "rubric": "",
+      "sampleAnswer": ""
+    },
+    {
+      "order": 6,
+      "type": "benar_salah",
+      "promptHtml": "<p><strong>Teka-Teki Berat & Timbangan:</strong> Tentukan apakah setiap pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "correctOptionIds": [],
+      "statements": [
+        { "id": "S1", "text": "1 kilogram besi lebih berat daripada 1 kilogram kapas." },
+        { "id": "S2", "text": "Jika berat sebuah batu bata sama dengan 1 kg ditambah setengah berat batu bata itu sendiri, maka berat 1 batu bata utuh adalah 2 kg." },
+        { "id": "S3", "text": "Volume 1 kilogram kapas umumnya lebih besar daripada volume 1 kilogram besi." }
+      ],
+      "correctMap": { "S1": false, "S2": true, "S3": true },
+      "rubric": "",
+      "sampleAnswer": ""
+    },
+    {
+      "order": 7,
+      "type": "benar_salah",
+      "promptHtml": "<p><strong>Teka-Teki Jebakan Logika:</strong> Baca perlahan, lalu tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "correctOptionIds": [],
+      "statements": [
+        { "id": "S1", "text": "Ayah Rina memiliki 5 anak: Nana, Nini, Nunu, Nene, dan anak kelimanya pasti bernama Nono." },
+        { "id": "S2", "text": "Di meja ada 10 lilin menyala lalu 3 tertiup padam; setelah berjam-jam yang tersisa tinggal 3 lilin (7 lilin menyala habis meleleh)." },
+        { "id": "S3", "text": "Seekor ayam jantan bertelur tepat di puncak atap miring, maka telurnya pasti menggelinding ke kiri." }
+      ],
+      "correctMap": { "S1": false, "S2": true, "S3": false },
+      "rubric": "",
+      "sampleAnswer": ""
+    },
+    {
+      "order": 8,
+      "type": "benar_salah",
+      "promptHtml": "<p><strong>Teka-Teki Kata & Angka:</strong> Evaluasi setiap pernyataan berikut sebagai <strong>Benar</strong> atau <strong>Salah</strong>!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "correctOptionIds": [],
+      "statements": [
+        { "id": "S1", "text": "Kata “KATAK” dan “KASUR RUSAK” tetap terbaca sama dari depan maupun dari belakang." },
+        { "id": "S2", "text": "Saat menuliskan bilangan 1 sampai 20, digit angka “1” hanya muncul tepat 10 kali." },
+        { "id": "S3", "text": "Semakin banyak tanah yang diambil darinya, sebuah lubang justru menjadi semakin besar." }
+      ],
+      "correctMap": { "S1": true, "S2": false, "S3": true },
+      "rubric": "",
+      "sampleAnswer": ""
+    },
+    {
+      "order": 9,
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 1 — Teka-Teki Menyeberangi Sungai</strong></p><p>Seorang petani harus menyeberangkan <strong>serigala</strong>, <strong>kambing</strong>, dan <strong>seikat kubis</strong> melintasi sungai dengan perahu kecil yang hanya muat petani beserta <strong>1 bawaan</strong>. Jika ditinggal berdua tanpa petani, serigala akan memakan kambing, dan kambing akan memakan kubis.</p><p>Jelaskan <strong>langkah demi langkah</strong> agar ketiganya bisa menyeberang dengan selamat!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "correctOptionIds": [],
+      "statements": [],
+      "correctMap": {},
+      "rubric": "Langkah lengkap: (1) Bawa kambing menyeberang, (2) Kembali kosong, (3) Bawa serigala/kubis menyeberang, (4) Bawa kambing kembali ke sisi awal, (5) Bawa kubis/serigala menyeberang, (6) Kembali kosong, (7) Terakhir bawa kambing menyeberang.",
+      "sampleAnswer": "1. Petani membawa kambing ke seberang (serigala dan kubis aman bersama). 2. Petani kembali sendirian. 3. Petani membawa serigala ke seberang. 4. Petani membawa kambing kembali ke sisi awal agar tidak dimakan serigala. 5. Petani meninggalkan kambing dan membawa kubis ke seberang bersama serigala. 6. Petani kembali sendirian. 7. Terakhir petani membawa kambing menyeberang. Semua selamat!"
+    },
+    {
+      "order": 10,
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 2 — Teka-Teki 3 Saklar & 1 Bohlam</strong></p><p>Di luar sebuah ruangan tertutup rapat terdapat <strong>3 saklar</strong> (A, B, dan C). Hanya <strong>1 saklar</strong> yang terhubung ke bohlam pijar di dalam ruangan. Kamu hanya boleh <strong>membuka pintu dan masuk 1 kali saja</strong> untuk memastikan saklar mana yang mengendalikan lampu tersebut.</p><p>Jelaskan strategimu agar 100% yakin mengetahui saklar yang benar!</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "correctOptionIds": [],
+      "statements": [],
+      "correctMap": {},
+      "rubric": "Memanfaatkan panas bohlam: nyalakan saklar A beberapa menit lalu matikan, nyalakan saklar B (biarkan menyala), saklar C tetap mati. Masuk ruangan: menyala = B, mati tapi hangat = A, mati dan dingin = C.",
+      "sampleAnswer": "Nyalakan saklar A selama sekitar 5 menit, lalu matikan kembali. Setelah itu nyalakan saklar B (biarkan menyala), sedangkan saklar C biarkan tetap mati. Lalu masuk ke ruangan: jika lampu menyala berarti saklar B; jika lampu mati tetapi bohlam terasa hangat saat disentuh berarti saklar A; jika lampu mati dan bohlam tetap dingin berarti saklar C."
+    }
+  ]
+}

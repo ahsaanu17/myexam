@@ -109,8 +109,8 @@ export function createApp({ store, verifyToken } = {}) {
     return value;
   }
 
-  // Load bundled sample exam from Bank_Soal_Bahasa_Indonesia_Kelas_9_ExamHub.pdf
-  const sampleFilePath = path.join(__dirname, 'data', 'sample-bindo-kelas9.json');
+  // Load bundled 10-question Teka-Teki sample exam (4 PG Kompleks + 4 Benar/Salah + 2 Esai)
+  const sampleFilePath = path.join(__dirname, 'data', 'sample-tekateki.json');
   let sampleExamBundle = null;
   if (fs.existsSync(sampleFilePath)) {
     try {
@@ -122,7 +122,7 @@ export function createApp({ store, verifyToken } = {}) {
 
   /**
    * Idempotently seed default classes Kelas 7 (KLS7), Kelas 8 (KLS8), Kelas 9 (KLS9)
-   * and attach the 32-question Bahasa Indonesia Kelas 9 sample exam strictly to Kelas 9.
+   * and the 10-question Teka-Teki sample exam, cleaning up any older sample exam.
    */
   async function ensureSampleExamSeeded() {
     if (!sampleExamBundle) return;
@@ -153,23 +153,33 @@ export function createApp({ store, verifyToken } = {}) {
       }
     }
 
-    // Clean up legacy demo class ID if present from earlier seed
+    // Remove legacy sample class & legacy Bahasa Indonesia sample exam completely if present
     const legacyCls = await dataStore.getDoc('classes', 'kelas_9_bindo_sample');
     if (legacyCls) {
       await dataStore.deleteDoc('classes', 'kelas_9_bindo_sample');
     }
 
+    const legacyExamId = 'exam_bindo_kelas9_sample';
+    const legacyExam = await dataStore.getDoc('exams', legacyExamId);
+    if (legacyExam) {
+      const [oldQs, oldKeys, oldAttempts] = await Promise.all([
+        dataStore.listDocs('questions', [{ field: 'examId', op: '==', value: legacyExamId }]),
+        dataStore.listDocs('question_keys', [{ field: 'examId', op: '==', value: legacyExamId }]),
+        dataStore.listDocs('attempts', [{ field: 'examId', op: '==', value: legacyExamId }]),
+      ]);
+      await Promise.all([
+        ...oldQs.map((q) => dataStore.deleteDoc('questions', q.id)),
+        ...oldKeys.map((k) => dataStore.deleteDoc('question_keys', k.id)),
+        ...oldAttempts.map((a) => dataStore.deleteDoc('attempts', a.id)),
+        dataStore.deleteDoc('exam_secrets', legacyExamId),
+        dataStore.deleteDoc('exams', legacyExamId),
+      ]);
+      invalidateExamCache(legacyExamId);
+    }
+
     const ex = sampleExamBundle.exam;
     const existingExam = await dataStore.getDoc('exams', ex.id);
-    if (existingExam) {
-      // Ensure existing sample exam is cleanly linked to kelas_9 (not legacy id)
-      if ((existingExam.classIds || []).includes('kelas_9_bindo_sample')) {
-        const nextClassIds = [...new Set((existingExam.classIds || []).filter((id) => id !== 'kelas_9_bindo_sample').concat('kelas_9'))];
-        await dataStore.setDoc('exams', ex.id, { classIds: nextClassIds, updatedAt: now }, true);
-        invalidateExamCache(ex.id);
-      }
-      return;
-    }
+    if (existingExam) return;
 
     const qs = sampleExamBundle.questions || [];
     const totalPoints = qs.reduce((sum, q) => sum + Number(q.points || 0), 0);
