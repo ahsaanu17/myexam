@@ -1315,16 +1315,16 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
 
                   {/* Grades Table */}
                   <div className="overflow-x-auto border border-stone-200 rounded-xl">
-                    <table className="w-full text-sm text-left">
+                    <table className="w-full min-w-[780px] text-sm text-left">
                       <thead className="bg-stone-50 text-xs uppercase text-slate-500 border-b border-stone-200">
                         <tr>
-                          <th className="px-4 py-2.5">Siswa</th>
-                          <th className="px-4 py-2.5">Ujian</th>
-                          <th className="px-4 py-2.5">PG / B-S</th>
-                          <th className="px-4 py-2.5">Esai</th>
-                          <th className="px-4 py-2.5">Nilai Akhir</th>
-                          <th className="px-4 py-2.5">Status</th>
-                          <th className="px-4 py-2.5 text-right">Aksi</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Siswa</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Ujian</th>
+                          <th className="px-4 py-3 whitespace-nowrap">PG / B-S</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Esai</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Nilai Akhir</th>
+                          <th className="px-4 py-3 whitespace-nowrap">Status</th>
+                          <th className="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-stone-100">
@@ -1336,49 +1336,54 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                           </tr>
                         ) : (
                           gradeRows.map((row) => (
-                            <tr key={row.id} className="hover:bg-stone-50/70">
+                            <tr key={row.id} className="hover:bg-stone-50/70 align-middle">
                               <td className="px-4 py-3">
                                 <div className="font-semibold text-slate-900">{row.studentName}</div>
                                 <div className="text-[11px] text-slate-500">{row.studentNis || row.studentEmail}</div>
                               </td>
                               <td className="px-4 py-3 text-xs font-medium text-slate-700">{row.examTitle}</td>
-                              <td className="px-4 py-3 text-xs">
+                              <td className="px-4 py-3 text-xs whitespace-nowrap tabular-nums">
                                 {row.autoScore ?? 0} / {row.autoMaxScore ?? 0}
                               </td>
-                              <td className="px-4 py-3 text-xs">
+                              <td className="px-4 py-3 text-xs whitespace-nowrap tabular-nums">
                                 {row.essayScore ?? 0} / {row.essayMaxScore ?? 0}
                               </td>
-                              <td className="px-4 py-3 font-display font-bold text-base text-[#9F2D3A]">
+                              <td className="px-4 py-3 font-display font-bold text-base text-[#9F2D3A] whitespace-nowrap tabular-nums">
                                 {row.finalScore ?? 0}
                               </td>
-                              <td className="px-4 py-3">
+                              <td className="px-4 py-3 whitespace-nowrap">
                                 {row.status !== 'submitted' ? (
-                                  <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px] font-bold">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200 text-[11px] font-semibold whitespace-nowrap">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-stone-500" />
                                     Mengerjakan
                                   </span>
                                 ) : row.essayGraded ? (
-                                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold whitespace-nowrap">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                     Final
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold whitespace-nowrap">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                                     Esai Belum Dinilai
                                   </span>
                                 )}
                               </td>
-                              <td className="px-4 py-3 text-right space-x-1.5">
-                                <button
-                                  onClick={() => openAttemptDetail(row.id)}
-                                  className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-800 text-xs font-semibold cursor-pointer"
-                                >
-                                  Periksa
-                                </button>
-                                <button
-                                  onClick={() => handleResetAttempt(row.id, row.studentName)}
-                                  className="px-2.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer"
-                                >
-                                  Ulang
-                                </button>
+                              <td className="px-4 py-3 whitespace-nowrap">
+                                <div className="flex items-center justify-end gap-2">
+                                  <button
+                                    onClick={() => openAttemptDetail(row.id)}
+                                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-800 border border-stone-300 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                                  >
+                                    Periksa
+                                  </button>
+                                  <button
+                                    onClick={() => handleResetAttempt(row.id, row.studentName)}
+                                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                                  >
+                                    Ulang
+                                  </button>
+                                </div>
                               </td>
                             </tr>
                           ))

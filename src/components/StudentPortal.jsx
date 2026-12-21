@@ -659,7 +659,10 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
                                 Nilai Akhir: {liveAtt.finalScore ?? 0}
                               </span>
                               {!liveAtt.essayGraded && (
-                                <span className="text-amber-700 font-medium">Esai belum dikoreksi</span>
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold whitespace-nowrap">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                  Esai Belum Dinilai
+                                </span>
                               )}
                             </>
                           ) : (
