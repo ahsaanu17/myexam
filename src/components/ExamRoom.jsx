@@ -505,7 +505,10 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
               {currentQ.type === 'pg_kompleks' && (
                 <div className="space-y-2.5">
                   <p className="text-xs font-semibold text-slate-500 mb-2">
-                    Pilih <strong>satu atau lebih</strong> jawaban yang menurut Anda benar:
+                    Pilih <strong>satu atau lebih</strong> jawaban yang menurut Anda benar
+                    {exam.partialScoring
+                      ? ' (penilaian proporsional sesuai persentase benar; hindari mencentang opsi yang keliru):'
+                      : ':'}
                   </p>
                   {(currentQ.options || []).map((opt) => {
                     const selected = Array.isArray(answers[currentQ.id]) && answers[currentQ.id].includes(opt.id);

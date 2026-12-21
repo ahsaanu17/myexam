@@ -1530,6 +1530,15 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                         <div className="text-emerald-700">
                           <strong>Kunci Benar:</strong> {(q.correctOptionIds || []).join(', ')}
                         </div>
+                        {bd && bd.totalCorrect > 0 && (
+                          <div className="text-slate-600">
+                            <strong>Rincian Proporsional:</strong> benar {bd.correctSelected ?? 0}/{bd.totalCorrect}
+                            {bd.wrongSelected > 0 ? ` · keliru ${bd.wrongSelected}` : ''} →{' '}
+                            <strong>
+                              {bd.earned} / {q.points} poin
+                            </strong>
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -1795,7 +1804,7 @@ function ExamFormModal({ classes, initialExam, onSave, onClose }) {
               { label: 'Wajib Token Masuk Ujian', val: requireToken, set: setRequireToken },
               { label: 'Acak Urutan Soal per Siswa', val: shuffleQuestions, set: setShuffleQuestions },
               { label: 'Acak Urutan Opsi PG Kompleks', val: shuffleOptions, set: setShuffleOptions },
-              { label: 'Skor Parsial (Proporsional)', val: partialScoring, set: setPartialScoring },
+              { label: 'Skor Proporsional PG & B/S (mis. benar 2/3 → 2/3 poin, benar 1/2 → 1/2 poin)', val: partialScoring, set: setPartialScoring },
               { label: 'Tampilkan Nilai ke Siswa Setelah Submit', val: showResultToStudent, set: setShowResultToStudent },
             ].map((opt) => (
               <label key={opt.label} className="flex items-center gap-2 cursor-pointer font-medium text-slate-700">

@@ -31,20 +31,26 @@ function makePdfBuffer(lines) {
 }
 
 // ==================== 1. SCORING & SECURITY UNIT TESTS ====================
-test('gradePgKompleks handles exact, partial, over-selection penalty, and zero keys safely', () => {
+test('gradePgKompleks handles exact, proportional (2/3, 1/2), anti-check-all, and zero keys safely', () => {
   // Exact match
-  assert.equal(gradePgKompleks(['A', 'C'], ['A', 'C'], 10, true), 10);
-  assert.equal(gradePgKompleks(['A', 'C'], ['A', 'C'], 10, false), 10);
-  // Partial match (1 of 2 correct, 0 wrong -> 50%)
-  assert.equal(gradePgKompleks(['A'], ['A', 'C'], 10, true), 5);
-  assert.equal(gradePgKompleks(['A'], ['A', 'C'], 10, false), 0);
-  // Anti-gaming penalty (2 correct + 2 wrong -> (2-2)/2 = 0)
-  assert.equal(gradePgKompleks(['A', 'B', 'C', 'D'], ['A', 'C'], 10, true), 0);
-  // 2 correct + 1 wrong -> (2-1)/2 = 50%
-  assert.equal(gradePgKompleks(['A', 'C', 'D'], ['A', 'C'], 10, true), 5);
+  assert.equal(gradePgKompleks(['A', 'C'], ['A', 'C'], 10, true, 4), 10);
+  assert.equal(gradePgKompleks(['A', 'C'], ['A', 'C'], 10, false, 4), 10);
+  // 2 correct keys, student picks 1 right -> 1/2 (half points)
+  assert.equal(gradePgKompleks(['A'], ['A', 'C'], 10, true, 4), 5);
+  assert.equal(gradePgKompleks(['A'], ['A', 'C'], 10, false, 4), 0);
+  // 3 correct keys, student picks 2 right -> 2/3 points (6.67 of 10; 20 of 30)
+  assert.equal(gradePgKompleks(['A', 'C'], ['A', 'C', 'D'], 10, true, 4), 6.67);
+  assert.equal(gradePgKompleks(['A', 'C'], ['A', 'C', 'D'], 30, true, 4), 20);
+  // 3 correct keys, student picks 1 right -> 1/3 points (3.33 of 10)
+  assert.equal(gradePgKompleks(['A'], ['A', 'C', 'D'], 10, true, 4), 3.33);
+  // Anti-gaming: checking ALL 4 options when only 3 are correct -> 0
+  assert.equal(gradePgKompleks(['A', 'B', 'C', 'D'], ['A', 'C', 'D'], 10, true, 4), 0);
+  assert.equal(gradePgKompleks(['A', 'B', 'C', 'D'], ['A', 'C'], 10, true, 4), 0);
+  // 2 correct + 1 wrong on 2-key question -> (2-1)/2 = 50%
+  assert.equal(gradePgKompleks(['A', 'C', 'D'], ['A', 'C'], 10, true, 4), 5);
   // Edge cases: empty / zero key
-  assert.equal(gradePgKompleks([], ['A'], 10, true), 0);
-  assert.equal(gradePgKompleks(['A'], [], 10, true), 0);
+  assert.equal(gradePgKompleks([], ['A'], 10, true, 4), 0);
+  assert.equal(gradePgKompleks(['A'], [], 10, true, 4), 0);
 });
 
 test('gradeBenarSalah handles single statement, multi-statement, partial and strict modes', () => {
