@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
 import test from 'node:test';
 import PDFDocument from 'pdfkit';
@@ -11,7 +12,7 @@ import {
   toTitleCaseName,
   validateQuestionPayload,
 } from '../lib/scoring.js';
-import { extractPdfText, generateQuestionsFromPdf } from '../lib/pdf-generator.js';
+import { extractPdfText, generateQuestionsFromPdf, parseStructuredQuestions } from '../lib/pdf-generator.js';
 import { generateCsvReport, generatePdfReport } from '../lib/report-export.js';
 import { createMemoryStore } from '../lib/store.js';
 import { createApp } from '../server.js';
@@ -545,3 +546,76 @@ test('Students joining KLS7, KLS8, KLS9 see ONLY exams assigned to their own cla
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+// ==================== 11. KELAS 7 STRUCTURED PARSER & DATASET INTEGRITY ====================
+test('parseStructuredQuestions isolates section passages, strips BS checkboxes, and Kelas 7 dataset is complete', () => {
+  const sampleText = [
+    'I. Pilihan Ganda Kompleks — Teks Deskripsi',
+    'Teks 1: Kantin Pojok Sekolahku (untuk soal 1–2)',
+    'Kantin pojok terletak di belakang sekolah.',
+    '1. Manakah pernyataan benar?',
+    '☐ A. Kantin di belakang sekolah.',
+    '☐ B. Kantin di lantai tiga.',
+    '☐ C. Semua jawaban salah',
+    'Kunci: A — Sesuai teks.',
+    'IV. Soal Benar / Salah (Perbaiki Jika Salah)',
+    '1. Bagian pembuka teks deskripsi disebut Identifikasi.',
+    '☐ Benar ☐ Salah | Perbaikan (jika Salah): ....................',
+    'Kunci: Benar — Sudah benar.',
+    '2. Bentuk baku meN- + pesona adalah mempesona.',
+    '☐ Benar ☐ Salah | Perbaikan (jika Salah): ....................',
+    'Kunci: Salah — Seharusnya memesona.',
+    'V. Soal Esai Singkat',
+    'Esai 1. Teks Deskripsi Singkat',
+    'Tulis 2 kalimat deskripsi kamarmu.',
+    'Acuan nilai: Min. 2 pancaindra (50) • EYD V rapi (50).',
+    'Daftar Kunci Jawaban & Catatan Singkat Guru',
+    'Esai 1 — Teks Deskripsi Singkat: rubrik.',
+    'Contoh jawaban: Kamar tidurku bercat biru muda dan berbau segar.',
+  ].join('\n');
+
+  const parsed = parseStructuredQuestions(sampleText);
+  assert.equal(parsed.length, 4);
+  assert.equal(parsed[0].type, 'pg_kompleks');
+  assert.ok(parsed[0].promptHtml.includes('Teks 1: Kantin Pojok Sekolahku'));
+  assert.deepEqual(parsed[0].correctOptionIds, ['A']);
+
+  // Benar/Salah 1 & 2 MUST NOT inherit Teks 1 from Section I and MUST NOT contain printed checkboxes
+  assert.equal(parsed[1].type, 'benar_salah');
+  assert.equal(parsed[1].promptHtml.includes('Teks 1'), false);
+  assert.equal(parsed[1].statements[0].text, 'Bagian pembuka teks deskripsi disebut Identifikasi.');
+  assert.deepEqual(parsed[1].correctMap, { S1: true });
+
+  assert.equal(parsed[2].type, 'benar_salah');
+  assert.equal(parsed[2].statements[0].text.includes('☐'), false);
+  assert.deepEqual(parsed[2].correctMap, { S1: false });
+
+  assert.equal(parsed[3].type, 'esai');
+  assert.ok(parsed[3].rubric.includes('Min. 2 pancaindra'));
+  assert.ok(parsed[3].sampleAnswer.includes('Kamar tidurku bercat biru muda'));
+
+  // Verify bundled Kelas 7 Bahasa Indonesia dataset
+  const rawJson = fs.readFileSync(new URL('../data/exam-bindo-kelas7.json', import.meta.url), 'utf8');
+  assert.equal(/examhub/i.test(rawJson), false);
+  const bundle = JSON.parse(rawJson);
+  assert.equal(bundle.exam.id, 'exam_bindo_kelas7');
+  assert.deepEqual(bundle.exam.classIds, ['kelas_7']);
+  assert.equal(bundle.exam.shuffleOptions, false);
+  assert.equal(bundle.exam.requireToken, false);
+  assert.equal(bundle.questions.length, 38);
+
+  const pgCount = bundle.questions.filter((q) => q.type === 'pg_kompleks').length;
+  const bsCount = bundle.questions.filter((q) => q.type === 'benar_salah').length;
+  const esaiCount = bundle.questions.filter((q) => q.type === 'esai').length;
+  const totalPts = bundle.questions.reduce((s, q) => s + Number(q.points || 0), 0);
+  assert.equal(pgCount, 25);
+  assert.equal(bsCount, 10);
+  assert.equal(esaiCount, 3);
+  assert.equal(totalPts, 100);
+
+  for (const q of bundle.questions) {
+    const v = validateQuestionPayload(q);
+    assert.equal(v.valid, true, `Question failed validation: ${v.error}`);
+  }
+});
+

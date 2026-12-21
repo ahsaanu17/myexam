@@ -109,23 +109,116 @@ export function createApp({ store, verifyToken } = {}) {
     return value;
   }
 
-  // Load bundled 10-question Teka-Teki sample exam (4 PG Kompleks + 4 Benar/Salah + 2 Esai)
-  const sampleFilePath = path.join(__dirname, 'data', 'sample-tekateki.json');
-  let sampleExamBundle = null;
-  if (fs.existsSync(sampleFilePath)) {
+  // Load bundled exams:
+  // 1) 10-question Teka-Teki sample exam (kelas_9 + public landing preview)
+  // 2) Uploaded 38-question Bahasa Indonesia Kelas 7 exam (kelas_7 / KLS7)
+  function loadBundledJson(filename) {
+    const filePath = path.join(__dirname, 'data', filename);
+    if (!fs.existsSync(filePath)) return null;
     try {
-      sampleExamBundle = JSON.parse(fs.readFileSync(sampleFilePath, 'utf8'));
+      return JSON.parse(fs.readFileSync(filePath, 'utf8'));
     } catch {
-      sampleExamBundle = null;
+      return null;
     }
   }
 
+  const sampleExamBundle = loadBundledJson('sample-tekateki.json');
+  const kelas7ExamBundle = loadBundledJson('exam-bindo-kelas7.json');
+
+  async function seedExamBundleIfMissing(bundle, fallbackClassIds = []) {
+    if (!bundle?.exam?.id) return false;
+    const ex = bundle.exam;
+    const existingExam = await dataStore.getDoc('exams', ex.id);
+    if (existingExam) return false;
+
+    const now = nowIso();
+    const qs = bundle.questions || [];
+    const totalPoints = qs.reduce((sum, q) => sum + Number(q.points || 0), 0);
+    const classIds = Array.isArray(ex.classIds) && ex.classIds.length > 0 ? ex.classIds : fallbackClassIds;
+
+    await Promise.all(
+      qs.map((q, idx) => {
+        const qId = `${ex.id}_q${String(idx + 1).padStart(2, '0')}`;
+        return Promise.all([
+          dataStore.setDoc(
+            'questions',
+            qId,
+            {
+              examId: ex.id,
+              order: idx + 1,
+              type: q.type,
+              promptHtml: q.promptHtml,
+              imageId: q.imageId || '',
+              points: q.points,
+              options: q.options || [],
+              statements: q.statements || [],
+              rubric: q.rubric || '',
+              createdAt: now,
+              updatedAt: now,
+            },
+            false
+          ),
+          dataStore.setDoc(
+            'question_keys',
+            qId,
+            {
+              examId: ex.id,
+              questionId: qId,
+              type: q.type,
+              correctOptionIds: q.correctOptionIds || [],
+              correctMap: q.correctMap || {},
+              sampleAnswer: q.sampleAnswer || '',
+              updatedAt: now,
+            },
+            false
+          ),
+        ]);
+      })
+    );
+
+    await dataStore.setDoc(
+      'exam_secrets',
+      ex.id,
+      { examId: ex.id, token: ex.token || generateExamToken(6), updatedAt: now },
+      false
+    );
+
+    await dataStore.setDoc(
+      'exams',
+      ex.id,
+      {
+        title: ex.title,
+        description: ex.description,
+        classIds,
+        durationMinutes: ex.durationMinutes || 60,
+        startTime: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+        endTime: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+        status: ex.status || 'published',
+        requireToken: Boolean(ex.requireToken),
+        shuffleQuestions: Boolean(ex.shuffleQuestions),
+        shuffleOptions: Boolean(ex.shuffleOptions),
+        maxTabSwitches: ex.maxTabSwitches ?? 3,
+        showResultToStudent: ex.showResultToStudent !== false,
+        partialScoring: ex.partialScoring !== false,
+        questionCount: qs.length,
+        totalPoints,
+        createdBy: 'system_seed',
+        createdAt: now,
+        updatedAt: now,
+      },
+      false
+    );
+
+    invalidateExamCache(ex.id);
+    return true;
+  }
+
   /**
-   * Idempotently seed default classes Kelas 7 (KLS7), Kelas 8 (KLS8), Kelas 9 (KLS9)
-   * and the 10-question Teka-Teki sample exam, cleaning up any older sample exam.
+   * Idempotently seed default classes Kelas 7 (KLS7), Kelas 8 (KLS8), Kelas 9 (KLS9),
+   * the 10-question Teka-Teki sample exam (kelas_9), and the uploaded 38-question
+   * Bahasa Indonesia Kelas 7 exam (kelas_7), cleaning up any older sample exam.
    */
   async function ensureSampleExamSeeded() {
-    if (!sampleExamBundle) return;
     const now = nowIso();
 
     const defaultClasses = [
@@ -177,86 +270,8 @@ export function createApp({ store, verifyToken } = {}) {
       invalidateExamCache(legacyExamId);
     }
 
-    const ex = sampleExamBundle.exam;
-    const existingExam = await dataStore.getDoc('exams', ex.id);
-    if (existingExam) return;
-
-    const qs = sampleExamBundle.questions || [];
-    const totalPoints = qs.reduce((sum, q) => sum + Number(q.points || 0), 0);
-
-    await dataStore.setDoc(
-      'exams',
-      ex.id,
-      {
-        title: ex.title,
-        description: ex.description,
-        classIds: ['kelas_9'],
-        durationMinutes: ex.durationMinutes,
-        startTime: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-        endTime: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-        status: 'published',
-        requireToken: Boolean(ex.requireToken),
-        shuffleQuestions: Boolean(ex.shuffleQuestions),
-        shuffleOptions: Boolean(ex.shuffleOptions),
-        maxTabSwitches: ex.maxTabSwitches ?? 3,
-        showResultToStudent: ex.showResultToStudent !== false,
-        partialScoring: ex.partialScoring !== false,
-        questionCount: qs.length,
-        totalPoints,
-        createdBy: 'system_seed',
-        createdAt: now,
-        updatedAt: now,
-      },
-      false
-    );
-
-    await dataStore.setDoc(
-      'exam_secrets',
-      ex.id,
-      { examId: ex.id, token: ex.token || 'BINDO9', updatedAt: now },
-      false
-    );
-
-    await Promise.all(
-      qs.map((q, idx) => {
-        const qId = `${ex.id}_q${String(idx + 1).padStart(2, '0')}`;
-        return Promise.all([
-          dataStore.setDoc(
-            'questions',
-            qId,
-            {
-              examId: ex.id,
-              order: idx + 1,
-              type: q.type,
-              promptHtml: q.promptHtml,
-              imageId: q.imageId || '',
-              points: q.points,
-              options: q.options || [],
-              statements: q.statements || [],
-              rubric: q.rubric || '',
-              createdAt: now,
-              updatedAt: now,
-            },
-            false
-          ),
-          dataStore.setDoc(
-            'question_keys',
-            qId,
-            {
-              examId: ex.id,
-              questionId: qId,
-              type: q.type,
-              correctOptionIds: q.correctOptionIds || [],
-              correctMap: q.correctMap || {},
-              sampleAnswer: q.sampleAnswer || '',
-              updatedAt: now,
-            },
-            false
-          ),
-        ]);
-      })
-    );
-    invalidateExamCache(ex.id);
+    await seedExamBundleIfMissing(sampleExamBundle, ['kelas_9']);
+    await seedExamBundleIfMissing(kelas7ExamBundle, ['kelas_7']);
   }
 
   let sampleSeedPromise = null;
@@ -389,8 +404,17 @@ export function createApp({ store, verifyToken } = {}) {
   }
 
   // ==================== PUBLIC HEALTH & KEY-FREE SAMPLE PREVIEW ====================
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'myexam', serverNow: Date.now() });
+  app.get('/api/health', async (_req, res) => {
+    let seeded = false;
+    try {
+      if (dataStore.mode === 'firestore') {
+        await triggerSampleSeedOnce();
+        seeded = true;
+      }
+    } catch {
+      seeded = false;
+    }
+    res.json({ ok: true, service: 'myexam', seeded, serverNow: Date.now() });
   });
 
   /**

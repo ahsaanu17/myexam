@@ -1,0 +1,1165 @@
+{
+  "exam": {
+    "id": "exam_bindo_kelas7",
+    "title": "Latihan Bahasa Indonesia Kelas 7",
+    "description": "Teks Deskripsi, Teks Prosedur & Cerita Fantasi · 25 PG Kompleks + 10 Benar/Salah + 3 Esai Singkat (Total 100 Poin).",
+    "classIds": [
+      "kelas_7"
+    ],
+    "durationMinutes": 60,
+    "status": "published",
+    "requireToken": false,
+    "token": "BINDO7",
+    "shuffleQuestions": false,
+    "shuffleOptions": false,
+    "maxTabSwitches": 3,
+    "showResultToStudent": true,
+    "partialScoring": true
+  },
+  "questions": [
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Kantin Pojok Sekolahku</strong></p><p>(1) Kantin pojok terletak di belakang sekolah, tepat di samping lapangan basket. Ruangan ini beratap seng biru muda dan memiliki lima kios makanan. (2) Saat pintu dibuka, uap tipis mengepul dari mangkuk soto dan bau kuah hangat tercium sampai ke luar. Bunyi kipas angin terdengar pelan. Pisang gorengnya terasa renyah, sedangkan es jeruknya manis sedikit asam. Meja kayunya terasa agak dingin saat disentuh. (3) Meski tidak terlalu besar, kantin pojok selalu menjadi tempat favorit kami untuk beristirahat.</p></blockquote><p>Pernyataan mana yang benar tentang struktur Teks 1?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Paragraf (1) adalah bagian Komplikasi karena ada masalah."
+        },
+        {
+          "id": "B",
+          "text": "Paragraf (1) adalah bagian Identifikasi (nama dan letak tempat)."
+        },
+        {
+          "id": "C",
+          "text": "Paragraf (3) adalah bagian Simpulan atau Kesan penutup."
+        },
+        {
+          "id": "D",
+          "text": "Paragraf (2) adalah bagian Deskripsi Bagian (rincian suasana)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Kantin Pojok Sekolahku</strong></p><p>(1) Kantin pojok terletak di belakang sekolah, tepat di samping lapangan basket. Ruangan ini beratap seng biru muda dan memiliki lima kios makanan. (2) Saat pintu dibuka, uap tipis mengepul dari mangkuk soto dan bau kuah hangat tercium sampai ke luar. Bunyi kipas angin terdengar pelan. Pisang gorengnya terasa renyah, sedangkan es jeruknya manis sedikit asam. Meja kayunya terasa agak dingin saat disentuh. (3) Meski tidak terlalu besar, kantin pojok selalu menjadi tempat favorit kami untuk beristirahat.</p></blockquote><p>Bagian Deskripsi Bagian dalam teks deskripsi bisa ditulis memakai pola apa saja?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Hal menonjol (fokus pada ciri yang paling khas)."
+        },
+        {
+          "id": "B",
+          "text": "Urutan resep memasak lengkap dengan takaran gram."
+        },
+        {
+          "id": "C",
+          "text": "Anggota bagian (merinci bagian benda satu per satu)."
+        },
+        {
+          "id": "D",
+          "text": "Pola ruang (dari depan, tengah, hingga belakang)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Kantin Pojok Sekolahku</strong></p><p>(1) Kantin pojok terletak di belakang sekolah, tepat di samping lapangan basket. Ruangan ini beratap seng biru muda dan memiliki lima kios makanan. (2) Saat pintu dibuka, uap tipis mengepul dari mangkuk soto dan bau kuah hangat tercium sampai ke luar. Bunyi kipas angin terdengar pelan. Pisang gorengnya terasa renyah, sedangkan es jeruknya manis sedikit asam. Meja kayunya terasa agak dingin saat disentuh. (3) Meski tidak terlalu besar, kantin pojok selalu menjadi tempat favorit kami untuk beristirahat.</p></blockquote><p>Pasangan kalimat pada paragraf (2) dan jenis pancaindranya yang benar adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“meja kayunya terasa agak dingin” — pengecapan."
+        },
+        {
+          "id": "B",
+          "text": "“bau kuah hangat tercium sampai ke luar” — penciuman."
+        },
+        {
+          "id": "C",
+          "text": "“bunyi kipas angin terdengar pelan” — penciuman."
+        },
+        {
+          "id": "D",
+          "text": "“uap tipis mengepul dari mangkuk soto” — penglihatan."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "B",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Kantin Pojok Sekolahku</strong></p><p>(1) Kantin pojok terletak di belakang sekolah, tepat di samping lapangan basket. Ruangan ini beratap seng biru muda dan memiliki lima kios makanan. (2) Saat pintu dibuka, uap tipis mengepul dari mangkuk soto dan bau kuah hangat tercium sampai ke luar. Bunyi kipas angin terdengar pelan. Pisang gorengnya terasa renyah, sedangkan es jeruknya manis sedikit asam. Meja kayunya terasa agak dingin saat disentuh. (3) Meski tidak terlalu besar, kantin pojok selalu menjadi tempat favorit kami untuk beristirahat.</p></blockquote><p>Manakah contoh pasangan kata umum dan kata khusus yang BENAR?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "bau → harum, tengik, apek, amis."
+        },
+        {
+          "id": "B",
+          "text": "melihat → menatap, melirik, mengintip."
+        },
+        {
+          "id": "C",
+          "text": "jalan → gang sempit, trotoar, jalan setapak."
+        },
+        {
+          "id": "D",
+          "text": "warna merah → merah marun, merah bata, merah muda."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Kerja Bakti di Perpustakaan</strong></p><p>Pagi itu, siswa kelas VII membersihkan perpustakaan sekolah. Mereka mengecat dinding yang kusam, mengepel lantai, dan mengelap kaca jendela. Buku-buku cerita disimpan di atas rak kayu berwarna cokelat, sedangkan meja baca diletakkan di tengah ruangan.</p></blockquote><p>Menurut aturan imbuhan meN- (EYD V), penulisan mana yang BENAR?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "meN- + cat → mencat (tidak memakai menge-)."
+        },
+        {
+          "id": "B",
+          "text": "meN- + pesona → memesona (huruf p luluh)."
+        },
+        {
+          "id": "C",
+          "text": "meN- + proses → memproses (huruf p tidak luluh)."
+        },
+        {
+          "id": "D",
+          "text": "meN- + konsumsi → mengonsumsi (huruf k luluh)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Kerja Bakti di Perpustakaan</strong></p><p>Pagi itu, siswa kelas VII membersihkan perpustakaan sekolah. Mereka mengecat dinding yang kusam, mengepel lantai, dan mengelap kaca jendela. Buku-buku cerita disimpan di atas rak kayu berwarna cokelat, sedangkan meja baca diletakkan di tengah ruangan.</p></blockquote><p>Manakah penulisan kata berimbuhan meN- berikut yang SUDAH BAKU sesuai EYD V?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "merubah"
+        },
+        {
+          "id": "B",
+          "text": "mencat"
+        },
+        {
+          "id": "C",
+          "text": "mempengaruhi"
+        },
+        {
+          "id": "D",
+          "text": "mempesona"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Kerja Bakti di Perpustakaan</strong></p><p>Pagi itu, siswa kelas VII membersihkan perpustakaan sekolah. Mereka mengecat dinding yang kusam, mengepel lantai, dan mengelap kaca jendela. Buku-buku cerita disimpan di atas rak kayu berwarna cokelat, sedangkan meja baca diletakkan di tengah ruangan.</p></blockquote><p>Kalimat mana yang penulisan kata depan ‘di’ dan imbuhan ‘di-’-nya BENAR?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Buku cerita disimpan di atas meja.”"
+        },
+        {
+          "id": "B",
+          "text": "“Alat peraga di simpan diatas lemari.”"
+        },
+        {
+          "id": "C",
+          "text": "“Pengumuman di tulis pakai spidol hitam.”"
+        },
+        {
+          "id": "D",
+          "text": "“Soto ayam dijual di kantin setiap pagi.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Sore di Pantai Parangtritis</strong></p><p>Pantai Parangtritis terletak di Kabupaten Bantul, Yogyakarta. Saat sore, banyak pengunjung duduk di pantai sambil makan jeruk bali dan kacang bogor. Selain itu, udara terasa sejuk karena angin laut berembus pelan. Namun, pengunjung harus berhati-hati saat ombak besar datang.</p></blockquote><p>Menurut kaidah huruf kapital EYD V, penulisan mana yang TEPAT?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Kami bermain di Pantai Parangtritis.”"
+        },
+        {
+          "id": "B",
+          "text": "“Ia membeli jeruk bali dan gula jawa di pasar.”"
+        },
+        {
+          "id": "C",
+          "text": "“Mereka mendaki Gunung bromo bersama.”"
+        },
+        {
+          "id": "D",
+          "text": "“Anak-anak berlari di pantai saat sore hari.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Sore di Pantai Parangtritis</strong></p><p>Pantai Parangtritis terletak di Kabupaten Bantul, Yogyakarta. Saat sore, banyak pengunjung duduk di pantai sambil makan jeruk bali dan kacang bogor. Selain itu, udara terasa sejuk karena angin laut berembus pelan. Namun, pengunjung harus berhati-hati saat ombak besar datang.</p></blockquote><p>Penggunaan tanda koma (,) yang BENAR sesuai EYD V terdapat pada kalimat …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Di ruangan ada rak buku meja baca dan dua kursi kayu.”"
+        },
+        {
+          "id": "B",
+          "text": "“Di ruangan ada rak buku, meja baca, dan dua kursi kayu.”"
+        },
+        {
+          "id": "C",
+          "text": "“Namun, udara di dalam kelas tetap sejuk.”"
+        },
+        {
+          "id": "D",
+          "text": "“Selain itu, halaman sekolah ditanami pohon mangga.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Cara Membuat Es Susu Jeli Cokelat</strong></p><p>Tujuan: Membuat minuman segar yang mudah dibuat di rumah. Alat dan Bahan: 3 sdm potongan jeli cokelat, 200 ml susu cair cokelat, 1 sdm susu kental manis, es batu secukupnya, dan 1 gelas tinggi. Langkah-langkah: (1) Masukkan jeli cokelat dan es batu ke dalam gelas. (2) Tuangkan 200 ml susu cair cokelat secara perlahan. (3) Tambahkan 1 sdm susu kental manis, lalu aduk merata.</p></blockquote><p>Pernyataan mana yang BENAR tentang 3 struktur utama Teks 4?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Bagian Langkah-langkah pada Teks 4 sudah memuat urutan yang logis."
+        },
+        {
+          "id": "B",
+          "text": "Bagian Langkah-langkah ditulis berurutan agar mudah diikuti."
+        },
+        {
+          "id": "C",
+          "text": "Bagian Alat dan Bahan berisi daftar perlengkapan beserta ukurannya."
+        },
+        {
+          "id": "D",
+          "text": "Bagian Tujuan menjelaskan hasil akhir yang ingin dibuat."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Cara Membuat Es Susu Jeli Cokelat</strong></p><p>Tujuan: Membuat minuman segar yang mudah dibuat di rumah. Alat dan Bahan: 3 sdm potongan jeli cokelat, 200 ml susu cair cokelat, 1 sdm susu kental manis, es batu secukupnya, dan 1 gelas tinggi. Langkah-langkah: (1) Masukkan jeli cokelat dan es batu ke dalam gelas. (2) Tuangkan 200 ml susu cair cokelat secara perlahan. (3) Tambahkan 1 sdm susu kental manis, lalu aduk merata.</p></blockquote><p>Bagian langkah pada Teks 4 memakai kaidah kebahasaan teks prosedur berupa …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Tanda petik ganda untuk dialog antartokoh."
+        },
+        {
+          "id": "B",
+          "text": "Ukuran dan satuan yang jelas (3 sdm, 200 ml, 1 sdm)."
+        },
+        {
+          "id": "C",
+          "text": "Kata kerja diletakkan di awal kalimat (inversi)."
+        },
+        {
+          "id": "D",
+          "text": "Kalimat perintah (imperatif), seperti Masukkan, Tuangkan, dan Tambahkan."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Cara Membuat Es Susu Jeli Cokelat</strong></p><p>Tujuan: Membuat minuman segar yang mudah dibuat di rumah. Alat dan Bahan: 3 sdm potongan jeli cokelat, 200 ml susu cair cokelat, 1 sdm susu kental manis, es batu secukupnya, dan 1 gelas tinggi. Langkah-langkah: (1) Masukkan jeli cokelat dan es batu ke dalam gelas. (2) Tuangkan 200 ml susu cair cokelat secara perlahan. (3) Tambahkan 1 sdm susu kental manis, lalu aduk merata.</p></blockquote><p>Dilihat dari hasilnya, Teks 4 termasuk jenis teks prosedur …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Cara membuat (karena menghasilkan minuman)."
+        },
+        {
+          "id": "B",
+          "text": "Sama jenisnya dengan resep nasi goreng kampung."
+        },
+        {
+          "id": "C",
+          "text": "Cara menggunakan (seperti memainkan angklung)."
+        },
+        {
+          "id": "D",
+          "text": "Cara melakukan (seperti senam pagi)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "B"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Contoh Judul &amp; Langkah Sandwich</strong></p><p>Perhatikan tiga judul ini: (1) Resep Puding Mangga Susu, (2) Petunjuk Memainkan Angklung, (3) Langkah Pemanasan Sebelum Lari. Perhatikan pula potongan langkah yang belum rapi: “Kamu sebaiknya mengocok telur di mangkuk lalu kamu memanaskan teflon. Masak telur sampai telur matang lalu angkat telur. Sajikan diatas piring baru potong roti jadi dua.”</p></blockquote><p>Pasangan judul (1)–(3) dan jenis teks prosedurnya yang BENAR adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Petunjuk Memainkan Angklung — Cara Membuat."
+        },
+        {
+          "id": "B",
+          "text": "Langkah Pemanasan Sebelum Lari — Cara Membuat."
+        },
+        {
+          "id": "C",
+          "text": "Resep Puding Mangga Susu — Cara Menggunakan."
+        },
+        {
+          "id": "D",
+          "text": "Tutorial Mengoperasikan Mikroskop — Cara Melakukan."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Contoh Judul &amp; Langkah Sandwich</strong></p><p>Perhatikan tiga judul ini: (1) Resep Puding Mangga Susu, (2) Petunjuk Memainkan Angklung, (3) Langkah Pemanasan Sebelum Lari. Perhatikan pula potongan langkah yang belum rapi: “Kamu sebaiknya mengocok telur di mangkuk lalu kamu memanaskan teflon. Masak telur sampai telur matang lalu angkat telur. Sajikan diatas piring baru potong roti jadi dua.”</p></blockquote><p>Bagaimana perbaikan langkah sandwich agar kalimatnya ringkas dan tepat (imperatif &amp; pelesapan)?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Sebaiknya kamu harus mengocok telur dan kamu memasak telur.”"
+        },
+        {
+          "id": "B",
+          "text": "“Kocoklah telur di dalam mangkuk, lalu panaskan teflon.”"
+        },
+        {
+          "id": "C",
+          "text": "“Potong roti menjadi dua bagian, lalu sajikan di atas piring.”"
+        },
+        {
+          "id": "D",
+          "text": "“Masak telur hingga matang, lalu angkat dan letakkan di atas roti.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Contoh Judul &amp; Langkah Sandwich</strong></p><p>Perhatikan tiga judul ini: (1) Resep Puding Mangga Susu, (2) Petunjuk Memainkan Angklung, (3) Langkah Pemanasan Sebelum Lari. Perhatikan pula potongan langkah yang belum rapi: “Kamu sebaiknya mengocok telur di mangkuk lalu kamu memanaskan teflon. Masak telur sampai telur matang lalu angkat telur. Sajikan diatas piring baru potong roti jadi dua.”</p></blockquote><p>Mengapa perbaikan “Masak telur hingga matang, lalu angkat” lebih baik?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Kalimatnya jadi lebih singkat dan mudah dibaca."
+        },
+        {
+          "id": "B",
+          "text": "Menggunakan bahasa yang bertele-tele."
+        },
+        {
+          "id": "C",
+          "text": "Menerapkan pelesapan (menghilangkan kata ‘telur’ yang berulang)."
+        },
+        {
+          "id": "D",
+          "text": "Mengubah semua kalimat menjadi cerita khayalan."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "C"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 6: Tips Belajar 25 Menit &amp; Pembatas Buku</strong></p><p>Tips Belajar Fokus: (1) Tentukan satu materi pelajaran. (2) Atur pengatur waktu selama 25 menit. (3) Setelah alarm berbunyi, beristirahatlah selama 5 menit. Catatan Kerajinan Origami: “Siapkan 1 lembar kertas origami ukuran 15×15 cm. Lipatlah kertas secara diagonal. Pembatas buku siap di pasang.”</p></blockquote><p>Pernyataan mana yang BENAR mengenai Teks 6?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Tips Belajar Fokus termasuk jenis prosedur cara melakukan."
+        },
+        {
+          "id": "B",
+          "text": "“Tips Belajar Fokus” wajib menyertakan bahan masakan."
+        },
+        {
+          "id": "C",
+          "text": "Kerajinan origami termasuk jenis prosedur cara membuat."
+        },
+        {
+          "id": "D",
+          "text": "Ukuran “25 menit”, “5 menit”, dan “15×15 cm” adalah keterangan waktu/ukuran yang jelas."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 6: Tips Belajar 25 Menit &amp; Pembatas Buku</strong></p><p>Tips Belajar Fokus: (1) Tentukan satu materi pelajaran. (2) Atur pengatur waktu selama 25 menit. (3) Setelah alarm berbunyi, beristirahatlah selama 5 menit. Catatan Kerajinan Origami: “Siapkan 1 lembar kertas origami ukuran 15×15 cm. Lipatlah kertas secara diagonal. Pembatas buku siap di pasang.”</p></blockquote><p>Mana contoh kalimat imperatif (perintah) dan EYD yang TEPAT dari Teks 6?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Lipatlah kertas secara diagonal.”"
+        },
+        {
+          "id": "B",
+          "text": "“Pembatas buku siap dipasang.” (disambung, bukan di pasang)."
+        },
+        {
+          "id": "C",
+          "text": "“Tentukan satu materi pelajaran.”"
+        },
+        {
+          "id": "D",
+          "text": "“Aturlah waktu belajar sebentar saja terserah kamu.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 7: Kompas Jam Kakek</strong></p><p>(1) Sore itu di Semarang, Raka menemukan jam kuningan kakeknya yang jarumnya menyala biru. (2) Saat tombolnya diputar, kabut putih membawa Raka ke pelabuhan tahun 1946. “Di mana aku sekarang?” tanya Raka. Jarum jamnya macet sehingga ia nyaris terjebak di masa lalu! (3) Raka segera mengarahkan kompas ke bintang selatan. Jarum biru berputar lagi dan membawanya pulang ke gudang dengan selamat.</p></blockquote><p>Jenis cerita fantasi apa yang cocok untuk Teks 7?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Fantasi Lintas Waktu, karena Raka berpindah ke tahun 1946."
+        },
+        {
+          "id": "B",
+          "text": "Memiliki dua masa waktu yang berbeda (masa kini dan 1946)."
+        },
+        {
+          "id": "C",
+          "text": "Ada unsur ajaib (jam bercahaya yang bisa memindahkan waktu)."
+        },
+        {
+          "id": "D",
+          "text": "Fantasi Irisan, karena memakai nama kota nyata (Semarang)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 7: Kompas Jam Kakek</strong></p><p>(1) Sore itu di Semarang, Raka menemukan jam kuningan kakeknya yang jarumnya menyala biru. (2) Saat tombolnya diputar, kabut putih membawa Raka ke pelabuhan tahun 1946. “Di mana aku sekarang?” tanya Raka. Jarum jamnya macet sehingga ia nyaris terjebak di masa lalu! (3) Raka segera mengarahkan kompas ke bintang selatan. Jarum biru berputar lagi dan membawanya pulang ke gudang dengan selamat.</p></blockquote><p>Pasangan paragraf dan struktur cerita fantasi yang BENAR pada Teks 7 adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Paragraf (1) = Orientasi (mengenalkan tokoh Raka, tempat, dan benda ajaib)."
+        },
+        {
+          "id": "B",
+          "text": "Paragraf (1) = Resolusi karena sudah selesai."
+        },
+        {
+          "id": "C",
+          "text": "Paragraf (3) = Resolusi (masalah selesai dan Raka pulang selamat)."
+        },
+        {
+          "id": "D",
+          "text": "Paragraf (2) = Komplikasi (muncul masalah jam macet dan hampir terjebak)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 7: Kompas Jam Kakek</strong></p><p>(1) Sore itu di Semarang, Raka menemukan jam kuningan kakeknya yang jarumnya menyala biru. (2) Saat tombolnya diputar, kabut putih membawa Raka ke pelabuhan tahun 1946. “Di mana aku sekarang?” tanya Raka. Jarum jamnya macet sehingga ia nyaris terjebak di masa lalu! (3) Raka segera mengarahkan kompas ke bintang selatan. Jarum biru berputar lagi dan membawanya pulang ke gudang dengan selamat.</p></blockquote><p>Mengapa Teks 7 termasuk Fantasi Total dan Fantasi Sezaman?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Karena Raka tidak pernah berpindah tempat atau waktu."
+        },
+        {
+          "id": "B",
+          "text": "Karena cerita hanya terjadi pada satu masa waktu saja."
+        },
+        {
+          "id": "C",
+          "text": "Karena tidak ada benda ajaib di dalam cerita."
+        },
+        {
+          "id": "D",
+          "text": "Karena semua nama kota di Teks 7 tidak ada di dunia nyata."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 8: Penjaga Mercusuar Awan</strong></p><p>Di puncak Negeri Awan Soralia, Lira menjaga kristal mercusuar kaca yang memandu kapal layar terbang setiap malam. Pada suatu malam, badai petir perak meretakkan kristal hingga padam! Lira berseru, “Jangan biarkan lenteranya padam!” Ia lalu meniup seruling pemanggil kunang-kunang langit sehingga semua kapal mendarat aman.</p></blockquote><p>Pernyataan mana yang BENAR tentang jenis cerita fantasi pada Teks 8?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Termasuk Fantasi Irisan karena berlatar di Indonesia."
+        },
+        {
+          "id": "B",
+          "text": "Termasuk Fantasi Lintas Waktu karena melompat ke abad ke-16."
+        },
+        {
+          "id": "C",
+          "text": "Termasuk Fantasi Total karena semua nama tempat dan benda murni rekaan."
+        },
+        {
+          "id": "D",
+          "text": "Termasuk Fantasi Sezaman karena hanya memakai satu masa waktu."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 8: Penjaga Mercusuar Awan</strong></p><p>Di puncak Negeri Awan Soralia, Lira menjaga kristal mercusuar kaca yang memandu kapal layar terbang setiap malam. Pada suatu malam, badai petir perak meretakkan kristal hingga padam! Lira berseru, “Jangan biarkan lenteranya padam!” Ia lalu meniup seruling pemanggil kunang-kunang langit sehingga semua kapal mendarat aman.</p></blockquote><p>Cermati kalimat ini: “Di Planet Zorya, Kael membuat sayap dari embun beku.” Bandingkan juga: “Genangan hujan di halaman SMP Merdeka berubah menjadi cermin naga air.” Pernyataan mana yang BENAR?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Cerita di halaman sekolah nyata yang ditambah keajaiban termasuk Irisan."
+        },
+        {
+          "id": "B",
+          "text": "Cerita yang 100% nama dunia dan tokohnya khayalan termasuk Total."
+        },
+        {
+          "id": "C",
+          "text": "Cerita di SMP Merdeka adalah Fantasi Irisan."
+        },
+        {
+          "id": "D",
+          "text": "Cerita Planet Zorya adalah Fantasi Total."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 9: Dialog &amp; Sudut Pandang Cerita</strong></p><p>Bacalah contoh dialog berikut dari modul: (1) Lira berseru, “Jangan biarkan lenteranya padam!” (2) “Di mana pintu keluar lorong ini?” tanya Bima. (3) Kakek berkata, “Aku menyimpan kunci di balik lukisan.” (4) “Kita berangkat sebelum fajar,” ujar Naya.</p></blockquote><p>Manakah aturan penulisan kalimat langsung (dialog) yang BENAR sesuai EYD V?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Tanda titik, koma, tanya, atau seru ditulis di dalam tanda petik."
+        },
+        {
+          "id": "B",
+          "text": "Bagian pengiring di belakang petikan (“tanya Bima”, “ujar Naya”) ditulis huruf kecil."
+        },
+        {
+          "id": "C",
+          "text": "Huruf pertama di dalam petikan dialog ditulis kapital."
+        },
+        {
+          "id": "D",
+          "text": "Ucapan tokoh diapit tanda petik ganda (“...”)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 9: Dialog &amp; Sudut Pandang Cerita</strong></p><p>Bacalah contoh dialog berikut dari modul: (1) Lira berseru, “Jangan biarkan lenteranya padam!” (2) “Di mana pintu keluar lorong ini?” tanya Bima. (3) Kakek berkata, “Aku menyimpan kunci di balik lukisan.” (4) “Kita berangkat sebelum fajar,” ujar Naya.</p></blockquote><p>Manakah contoh kalimat cerita dengan sudut pandang yang BENAR?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Lira menahan napas saat ia melihat burung perak di jendela.” — Orang ketiga."
+        },
+        {
+          "id": "B",
+          "text": "Kata ganti orang pertama memakai aku, saya, atau kami."
+        },
+        {
+          "id": "C",
+          "text": "Kata ganti orang ketiga memakai ia, dia, mereka, atau nama tokoh."
+        },
+        {
+          "id": "D",
+          "text": "“Saat aku memutar jam itu, dinding kamar berubah jadi lorong batu.” — Orang pertama."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 9: Dialog &amp; Sudut Pandang Cerita</strong></p><p>Bacalah contoh dialog berikut dari modul: (1) Lira berseru, “Jangan biarkan lenteranya padam!” (2) “Di mana pintu keluar lorong ini?” tanya Bima. (3) Kakek berkata, “Aku menyimpan kunci di balik lukisan.” (4) “Kita berangkat sebelum fajar,” ujar Naya.</p></blockquote><p>Dari contoh (1)–(4) pada Teks 9, manakah penulisan kalimat langsung atau tak langsung berikut yang BENAR?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Raka berbisik “jangan membuka peti itu”."
+        },
+        {
+          "id": "B",
+          "text": "Kakek berkata bahwa “aku menyimpan kunci di balik lukisan.”"
+        },
+        {
+          "id": "C",
+          "text": "“siapa yang menyalakan lentera”? tanya Lira."
+        },
+        {
+          "id": "D",
+          "text": "“Kita harus pergi.” Kata Bima."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Bagian pembuka teks deskripsi yang mengenalkan nama dan letak objek disebut Identifikasi."
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Kata depan ‘di’ untuk tempat ditulis dipisah (di kantin), sedangkan imbuhan pasif ‘di-’ ditulis disambung (dijual)."
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Bentuk baku dari imbuhan meN- + pesona adalah mempesona, dan meN- + cat adalah mencat."
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "“Kami membeli Jeruk Bali di pantai parangtritis.”"
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Tiga struktur teks prosedur adalah Tujuan, Alat dan Bahan, serta Langkah-langkah."
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Dalam teks prosedur, kalimat perintah (imperatif) dapat memakai partikel -kan, -i, atau -lah, misalnya Tuangkan dan Aduklah."
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "“Petunjuk Memainkan Angklung” termasuk jenis teks prosedur cara membuat."
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Bagian cerita fantasi yang berisi munculnya masalah hingga puncak masalah disebut Resolusi."
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Cerita fantasi yang memakai tempat nyata (seperti kota Semarang) ditambah benda ajaib disebut Fantasi Irisan."
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>.</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "“di mana pintu keluarnya”? tanya Bima."
+        }
+      ],
+      "rubric": "",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": ""
+    },
+    {
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 1: Teks Deskripsi Singkat</strong></p><p>Tulis 2–3 kalimat singkat yang menggambarkan kamarmu atau kantin sekolah. Pakai minimal 2 pancaindra (misalnya penglihatan, pendengaran, atau penciuman) dan kata khusus yang jelas.</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "statements": [],
+      "rubric": "Min. 2 pancaindra tepat (50) • Ada kata khusus/konkret (30) • EYD V rapi (20).",
+      "correctOptionIds": [],
+      "correctMap": {},
+      "sampleAnswer": "Kamar tidurku bercat biru muda dengan satu meja kayu di samping jendela. Setiap pagi, bau udara segar masuk bersama suara burung dari pohon mangga di halaman."
+    },
+    {
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 2: Langkah Teks Prosedur Singkat</strong></p><p>Tulis 3 langkah singkat cara membuat minuman segar (contoh: es teh manis atau susu hangat). Gunakan kalimat perintah (imperatif) dan ukuran yang jelas (misalnya ml atau sdm).</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "statements": [],
+      "rubric": "Urutan logis 3 langkah (35) • Kalimat imperatif tepat (40) • Ada ukuran/satuan jelas (25).",
+      "correctOptionIds": [],
+      "correctMap": {},
+      "sampleAnswer": "1. Masukkan 2 sdm gula pasir dan 1 kantong teh celup ke dalam gelas. 2. Tuangkan 200 ml air hangat, lalu aduk hingga larut. 3. Tambahkan es batu secukupnya dan sajikan."
+    },
+    {
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 3: Kalimat Dialog Cerita Fantasi</strong></p><p>Tulis 1 kalimat dialog langsung untuk tokoh cerita fantasi (bebas!). Pastikan penulisan tanda petik ganda, huruf kapital, dan tanda bacanya sudah benar sesuai EYD V.</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "statements": [],
+      "rubric": "Tanda petik ganda tepat (40) • Huruf kapital awal petikan tepat (30) • Tanda baca di dalam petik & pengiring tepat (30).",
+      "correctOptionIds": [],
+      "correctMap": {},
+      "sampleAnswer": "Naya berbisik, “Kunci biru ini bercahaya!”"
+    }
+  ]
+}
