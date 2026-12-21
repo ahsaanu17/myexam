@@ -1066,13 +1066,18 @@ export function createApp({ store, verifyToken } = {}) {
     }
 
     const attempts = await dataStore.listDocs('attempts', [{ field: 'examId', op: '==', value: examId }]);
-    if (attempts.length > 0) {
+    const hasAttempts = attempts.length > 0;
+    if (hasAttempts && req.body?.type && req.body.type !== existing.type) {
       return res.status(409).json({
-        error: 'Soal tidak dapat diubah karena ujian sudah mulai dikerjakan siswa.',
+        error:
+          'Jenis soal tidak dapat diganti karena ujian sudah memiliki jawaban siswa. Anda tetap dapat mengedit teks, opsi, kunci jawaban, rubrik, dan bobot poin.',
       });
     }
 
-    const v = validateQuestionPayload(req.body);
+    const v = validateQuestionPayload({
+      ...req.body,
+      type: hasAttempts ? existing.type : req.body?.type,
+    });
     if (!v.valid) return res.status(400).json({ error: v.errors.join(' ') });
 
     const now = nowIso();
@@ -1091,7 +1096,43 @@ export function createApp({ store, verifyToken } = {}) {
     );
 
     await syncExamQuestionStats(examId);
-    res.json({ question: { ...updated, ...v.keyData } });
+
+    // Recalculate all submitted attempts when question keys or points change so grades stay 100% consistent
+    let recalculatedAttempts = 0;
+    const submittedAttempts = attempts.filter((a) => a.status === 'submitted');
+    if (submittedAttempts.length > 0) {
+      const { exam, questions, keysById } = await getExamWithQuestionsCached(examId);
+      await Promise.all(
+        submittedAttempts.map(async (att) => {
+          const score = computeAttemptScore({
+            questions,
+            keysById,
+            answers: att.answers || {},
+            essayGrades: att.essayGrades || {},
+            partialScoring: exam?.partialScoring !== false,
+          });
+          await dataStore.setDoc(
+            'attempts',
+            att.id,
+            {
+              autoScore: score.autoScore,
+              autoMaxScore: score.autoMaxScore,
+              essayScore: score.essayScore,
+              essayMaxScore: score.essayMaxScore,
+              finalScore: score.finalScore,
+              maxScore: score.maxScore,
+              essayGraded: score.essayGraded,
+              questionBreakdown: score.questionBreakdown,
+              updatedAt: now,
+            },
+            true
+          );
+          recalculatedAttempts++;
+        })
+      );
+    }
+
+    res.json({ question: { ...updated, ...v.keyData }, recalculatedAttempts });
   });
 
   app.delete('/api/admin/exams/:examId/questions/:questionId', requireAuth, requireAdmin, async (req, res) => {

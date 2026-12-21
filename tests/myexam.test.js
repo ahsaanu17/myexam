@@ -619,3 +619,157 @@ test('parseStructuredQuestions isolates section passages, strips BS checkboxes, 
   }
 });
 
+// ==================== 12. EDIT SOAL + AUTO-RECALCULATION + SECURITY CHECKS ====================
+test('Admin can edit questions safely after attempts with auto-recalculation, XSS sanitization, type lock, and RBAC', async () => {
+  const store = createMemoryStore();
+  const tokenMap = new Map([
+    ['admin-tok', { uid: 'admin-1', email: 'nadhifahaisyah99@gmail.com', name: 'Admin' }],
+    ['stu-tok', { uid: 'stu-edit-1', email: 'siswa.edit@school.id', name: 'Siswa Edit' }],
+  ]);
+  const app = createApp({
+    store,
+    verifyToken: async (tok) => {
+      if (!tokenMap.has(tok)) throw new Error('Invalid token');
+      return tokenMap.get(tok);
+    },
+  });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const base = `http://127.0.0.1:${port}`;
+
+  async function reqJson(method, urlPath, token, body) {
+    const headers = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const res = await fetch(`${base}${urlPath}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return { status: res.status, data: await res.json() };
+  }
+
+  try {
+    // Unauthenticated access to admin & student endpoints MUST be blocked (401)
+    const unauthAdmin = await reqJson('GET', '/api/admin/exams', null);
+    assert.equal(unauthAdmin.status, 401);
+    const unauthStudent = await reqJson('GET', '/api/student/exams', null);
+    assert.equal(unauthStudent.status, 401);
+
+    // Public sample exam MUST never leak answer keys
+    const pubSample = await reqJson('GET', '/api/public/sample-exam', null);
+    assert.equal(pubSample.status, 200);
+    for (const q of pubSample.data.questions || []) {
+      assert.equal(q.correctOptionIds, undefined);
+      assert.equal(q.correctMap, undefined);
+      assert.equal(q.sampleAnswer, undefined);
+      assert.equal(q.rubric, undefined);
+    }
+
+    // Create class & exam
+    const clsRes = await reqJson('POST', '/api/admin/classes', 'admin-tok', {
+      name: 'Kelas Edit Test',
+      code: 'KLS7',
+    });
+    const exRes = await reqJson('POST', '/api/admin/exams', 'admin-tok', {
+      title: 'Ujian Uji Edit Soal',
+      classIds: [clsRes.data.classRoom.id],
+      durationMinutes: 30,
+      status: 'published',
+      requireToken: false,
+      partialScoring: true,
+    });
+    const examId = exRes.data.exam.id;
+
+    // Add 1 PG Kompleks question (key initially A, 10 points)
+    const qRes = await reqJson('POST', `/api/admin/exams/${examId}/questions`, 'admin-tok', {
+      type: 'pg_kompleks',
+      promptHtml: '<p>Soal awal sebelum diedit</p>',
+      points: 10,
+      options: [
+        { id: 'A', text: 'Opsi A' },
+        { id: 'B', text: 'Opsi B' },
+        { id: 'C', text: 'Opsi C' },
+      ],
+      correctOptionIds: ['A'],
+    });
+    assert.equal(qRes.status, 201);
+    const qId = qRes.data.question.id;
+
+    // Student joins KLS7, starts exam, picks B (wrong under initial key A -> score 0), submits
+    await reqJson('PATCH', '/api/auth/profile', 'stu-tok', { displayName: 'budi edit' });
+    await reqJson('POST', '/api/student/join-class', 'stu-tok', { code: 'KLS7' });
+    const startRes = await reqJson('POST', `/api/student/attempts/${examId}/start`, 'stu-tok', {});
+    assert.equal(startRes.status, 200);
+    const submitRes = await reqJson('POST', `/api/student/attempts/${examId}/submit`, 'stu-tok', {
+      answers: { [qId]: ['B'] },
+    });
+    assert.equal(submitRes.status, 200);
+    assert.equal(submitRes.data.result.finalScore, 0);
+
+    // Security: Student MUST NOT be able to edit question -> 403
+    const stuEdit = await reqJson('PUT', `/api/admin/exams/${examId}/questions/${qId}`, 'stu-tok', {
+      type: 'pg_kompleks',
+      promptHtml: '<p>Hacked</p>',
+      points: 100,
+      options: [
+        { id: 'A', text: 'A' },
+        { id: 'B', text: 'B' },
+      ],
+      correctOptionIds: ['B'],
+    });
+    assert.equal(stuEdit.status, 403);
+
+    // Security: Cross-exam IDOR edit MUST return 404
+    const idorEdit = await reqJson('PUT', `/api/admin/exams/nonexistent_exam/questions/${qId}`, 'admin-tok', {
+      type: 'pg_kompleks',
+      promptHtml: '<p>IDOR</p>',
+      points: 10,
+      options: [
+        { id: 'A', text: 'A' },
+        { id: 'B', text: 'B' },
+      ],
+      correctOptionIds: ['B'],
+    });
+    assert.equal(idorEdit.status, 404);
+
+    // Integrity: Changing question type after attempts MUST be blocked (409)
+    const typeChange = await reqJson('PUT', `/api/admin/exams/${examId}/questions/${qId}`, 'admin-tok', {
+      type: 'esai',
+      promptHtml: '<p>Ganti jadi esai</p>',
+      points: 20,
+      rubric: 'Rubrik',
+    });
+    assert.equal(typeChange.status, 409);
+
+    // Admin edits question text (with XSS script attempt), fixes key from A -> B, updates points 10 -> 20
+    const editRes = await reqJson('PUT', `/api/admin/exams/${examId}/questions/${qId}`, 'admin-tok', {
+      type: 'pg_kompleks',
+      promptHtml: '<p>Soal sudah diperbaiki</p><script>alert(1)</script>',
+      points: 20,
+      options: [
+        { id: 'A', text: 'Opsi A revisi' },
+        { id: 'B', text: 'Opsi B benar' },
+        { id: 'C', text: 'Opsi C' },
+      ],
+      correctOptionIds: ['B'],
+    });
+    assert.equal(editRes.status, 200);
+    assert.equal(editRes.data.recalculatedAttempts, 1);
+    assert.equal(editRes.data.question.promptHtml.includes('<script'), false);
+    assert.ok(editRes.data.question.promptHtml.includes('Soal sudah diperbaiki'));
+
+    // Verify submitted student attempt was automatically recalculated to 20/20 (finalScore = 100)!
+    const attemptsRes = await reqJson('GET', `/api/admin/attempts?examId=${examId}`, 'admin-tok');
+    assert.equal(attemptsRes.status, 200);
+    assert.equal(attemptsRes.data.attempts.length, 1);
+    assert.equal(attemptsRes.data.attempts[0].autoScore, 20);
+    assert.equal(attemptsRes.data.attempts[0].maxScore, 20);
+    assert.equal(attemptsRes.data.attempts[0].finalScore, 100);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+

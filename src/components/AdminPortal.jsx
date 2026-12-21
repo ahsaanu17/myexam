@@ -20,6 +20,7 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
+  Search,
   Sparkles,
   Trash2,
   Upload,
@@ -67,6 +68,9 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
   const [editingExam, setEditingExam] = useState(null);
   const [showQuestionModal, setShowQuestionModal] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState(null);
+  const [editingQuestionNumber, setEditingQuestionNumber] = useState(null);
+  const [questionSearch, setQuestionSearch] = useState('');
+  const [questionTypeFilter, setQuestionTypeFilter] = useState('all');
   const [showPdfModal, setShowPdfModal] = useState(false);
 
   // Monitoring & Grades
@@ -991,6 +995,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                           <button
                             onClick={() => {
                               setEditingQuestion(null);
+                              setEditingQuestionNumber(null);
                               setShowQuestionModal(true);
                             }}
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white text-xs font-bold cursor-pointer"
@@ -1002,8 +1007,39 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                       </div>
 
                       {examLocked && (
-                        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
-                          Ujian ini sudah mulai dikerjakan siswa. Edit & hapus soal dinonaktifkan demi integritas nilai.
+                        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 leading-relaxed">
+                          Ujian ini sudah memiliki jawaban siswa. Anda tetap dapat mengklik <strong>Edit Soal</strong> untuk memperbaiki teks, opsi, kunci jawaban, rubrik, atau bobot poin (nilai siswa yang sudah submit akan dihitung ulang otomatis). Penghapusan soal dinonaktifkan demi integritas data.
+                        </div>
+                      )}
+
+                      {examQuestions.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="relative flex-1 min-w-[200px]">
+                            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <input
+                              type="text"
+                              value={questionSearch}
+                              onChange={(e) => setQuestionSearch(e.target.value)}
+                              placeholder="Cari teks soal atau nomor (mis. 12, Teks 3)..."
+                              className="w-full rounded-xl border border-stone-300 bg-white pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#9F2D3A]"
+                            />
+                          </div>
+                          <select
+                            value={questionTypeFilter}
+                            onChange={(e) => setQuestionTypeFilter(e.target.value)}
+                            className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+                          >
+                            <option value="all">Semua Jenis ({examQuestions.length})</option>
+                            <option value="pg_kompleks">
+                              PG Kompleks ({examQuestions.filter((q) => q.type === 'pg_kompleks').length})
+                            </option>
+                            <option value="benar_salah">
+                              Benar / Salah ({examQuestions.filter((q) => q.type === 'benar_salah').length})
+                            </option>
+                            <option value="esai">
+                              Esai ({examQuestions.filter((q) => q.type === 'esai').length})
+                            </option>
+                          </select>
                         </div>
                       )}
 
@@ -1017,102 +1053,135 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                         </div>
                       ) : (
                         <div className="space-y-3">
-                          {examQuestions.map((q, idx) => (
-                            <div key={q.id} className="rounded-xl border border-stone-200 p-4 space-y-2 bg-stone-50/40">
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                  <span className="w-7 h-7 rounded-lg bg-[#9F2D3A] text-white text-xs font-bold flex items-center justify-center">
-                                    {idx + 1}
-                                  </span>
-                                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 bg-white border border-stone-200 px-2 py-0.5 rounded-md">
-                                    {q.type === 'pg_kompleks'
-                                      ? 'PG Kompleks'
-                                      : q.type === 'benar_salah'
-                                      ? 'Benar / Salah'
-                                      : 'Esai'}
-                                  </span>
-                                  <span className="text-xs font-semibold text-emerald-700">{q.points} poin</span>
-                                </div>
+                          {examQuestions
+                            .map((q, idx) => ({ q, number: idx + 1 }))
+                            .filter(({ q, number }) => {
+                              if (questionTypeFilter !== 'all' && q.type !== questionTypeFilter) return false;
+                              const kw = questionSearch.trim().toLowerCase();
+                              if (!kw) return true;
+                              const plain = `${number} ${q.promptHtml || ''} ${(q.options || [])
+                                .map((o) => o.text)
+                                .join(' ')} ${(q.statements || []).map((s) => s.text).join(' ')} ${
+                                q.rubric || ''
+                              }`.toLowerCase();
+                              return plain.includes(kw);
+                            })
+                            .map(({ q, number }) => (
+                              <div key={q.id} className="rounded-xl border border-stone-200 p-4 space-y-2 bg-stone-50/40">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <span className="w-7 h-7 rounded-lg bg-[#9F2D3A] text-white text-xs font-bold flex items-center justify-center">
+                                      {number}
+                                    </span>
+                                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600 bg-white border border-stone-200 px-2 py-0.5 rounded-md">
+                                      {q.type === 'pg_kompleks'
+                                        ? 'PG Kompleks'
+                                        : q.type === 'benar_salah'
+                                        ? 'Benar / Salah'
+                                        : 'Esai'}
+                                    </span>
+                                    <span className="text-xs font-semibold text-emerald-700">{q.points} poin</span>
+                                  </div>
 
-                                {!examLocked && (
-                                  <div className="flex items-center gap-1">
+                                  <div className="flex items-center gap-2">
                                     <button
                                       onClick={() => {
                                         setEditingQuestion(q);
+                                        setEditingQuestionNumber(number);
                                         setShowQuestionModal(true);
                                       }}
-                                      className="p-1.5 rounded-lg text-slate-600 hover:bg-stone-200 cursor-pointer"
-                                      title="Edit soal"
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-800 border border-stone-300 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                                      title="Edit soal ini"
                                     >
-                                      <Edit3 className="w-4 h-4" />
+                                      <Edit3 className="w-3.5 h-3.5" />
+                                      Edit Soal
                                     </button>
-                                    <button
-                                      onClick={() => handleDeleteQuestion(q.id)}
-                                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 cursor-pointer"
-                                      title="Hapus soal"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                    </button>
+                                    {!examLocked && (
+                                      <button
+                                        onClick={() => handleDeleteQuestion(q.id)}
+                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                                        title="Hapus soal"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        Hapus
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div
+                                  className="myexam-content text-sm text-slate-800"
+                                  dangerouslySetInnerHTML={{ __html: q.promptHtml }}
+                                />
+
+                                {q.imageId && (
+                                  <img
+                                    src={`/api/images/${q.imageId}`}
+                                    alt={`Lampiran soal ${number}`}
+                                    className="max-h-48 rounded-lg border border-stone-200 bg-white"
+                                  />
+                                )}
+
+                                {q.type === 'pg_kompleks' && (
+                                  <div className="grid sm:grid-cols-2 gap-1.5 pt-1">
+                                    {(q.options || []).map((opt) => {
+                                      const isCorrect = (q.correctOptionIds || []).includes(opt.id);
+                                      return (
+                                        <div
+                                          key={opt.id}
+                                          className={`text-xs px-3 py-1.5 rounded-lg border ${
+                                            isCorrect
+                                              ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold'
+                                              : 'bg-white border-stone-200 text-slate-600'
+                                          }`}
+                                        >
+                                          <strong>{opt.id}.</strong> {opt.text} {isCorrect ? '✓' : ''}
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+
+                                {q.type === 'benar_salah' && (
+                                  <div className="space-y-1 pt-1">
+                                    {(q.statements || []).map((st, sIdx) => (
+                                      <div
+                                        key={st.id}
+                                        className="text-xs flex items-center justify-between gap-2 bg-white border border-stone-200 rounded-lg px-3 py-1.5"
+                                      >
+                                        <span>
+                                          {sIdx + 1}. {st.text}
+                                        </span>
+                                        <span
+                                          className={`font-bold px-2 py-0.5 rounded shrink-0 ${
+                                            q.correctMap?.[st.id]
+                                              ? 'bg-emerald-100 text-emerald-800'
+                                              : 'bg-rose-100 text-rose-800'
+                                          }`}
+                                        >
+                                          {q.correctMap?.[st.id] ? 'Benar' : 'Salah'}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
+                                {q.type === 'esai' && (q.rubric || q.sampleAnswer) && (
+                                  <div className="space-y-1.5 pt-1">
+                                    {q.rubric && (
+                                      <p className="text-xs text-slate-600 bg-white border border-stone-200 rounded-lg px-3 py-2">
+                                        <strong>Rubrik:</strong> {q.rubric}
+                                      </p>
+                                    )}
+                                    {q.sampleAnswer && (
+                                      <p className="text-xs text-slate-600 bg-white border border-stone-200 rounded-lg px-3 py-2">
+                                        <strong>Contoh Jawaban:</strong> {q.sampleAnswer}
+                                      </p>
+                                    )}
                                   </div>
                                 )}
                               </div>
-
-                              <div
-                                className="myexam-content text-sm text-slate-800"
-                                dangerouslySetInnerHTML={{ __html: q.promptHtml }}
-                              />
-
-                              {q.type === 'pg_kompleks' && (
-                                <div className="grid sm:grid-cols-2 gap-1.5 pt-1">
-                                  {(q.options || []).map((opt) => {
-                                    const isCorrect = (q.correctOptionIds || []).includes(opt.id);
-                                    return (
-                                      <div
-                                        key={opt.id}
-                                        className={`text-xs px-3 py-1.5 rounded-lg border ${
-                                          isCorrect
-                                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold'
-                                            : 'bg-white border-stone-200 text-slate-600'
-                                        }`}
-                                      >
-                                        <strong>{opt.id}.</strong> {opt.text} {isCorrect ? '✓' : ''}
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              )}
-
-                              {q.type === 'benar_salah' && (
-                                <div className="space-y-1 pt-1">
-                                  {(q.statements || []).map((st, sIdx) => (
-                                    <div
-                                      key={st.id}
-                                      className="text-xs flex items-center justify-between gap-2 bg-white border border-stone-200 rounded-lg px-3 py-1.5"
-                                    >
-                                      <span>
-                                        {sIdx + 1}. {st.text}
-                                      </span>
-                                      <span
-                                        className={`font-bold px-2 py-0.5 rounded ${
-                                          q.correctMap?.[st.id]
-                                            ? 'bg-emerald-100 text-emerald-800'
-                                            : 'bg-rose-100 text-rose-800'
-                                        }`}
-                                      >
-                                        {q.correctMap?.[st.id] ? 'Benar' : 'Salah'}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-
-                              {q.type === 'esai' && q.rubric && (
-                                <p className="text-xs text-slate-500 bg-white border border-stone-200 rounded-lg px-3 py-2">
-                                  <strong>Rubrik:</strong> {q.rubric}
-                                </p>
-                              )}
-                            </div>
-                          ))}
+                            ))}
                         </div>
                       )}
                     </div>
@@ -1414,17 +1483,31 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
       {/* Question Editor Modal */}
       {showQuestionModal && selectedExamObj && (
         <QuestionEditorModal
+          key={editingQuestion?.id || 'new'}
           examId={selectedExamObj.id}
           initialQuestion={editingQuestion}
-          onSaved={() => {
+          questionNumber={editingQuestionNumber}
+          examHasAttempts={examLocked}
+          onSaved={(res) => {
+            const wasEdit = Boolean(editingQuestion?.id);
             setShowQuestionModal(false);
             setEditingQuestion(null);
+            setEditingQuestionNumber(null);
             loadQuestions(selectedExamObj.id);
             loadCoreData();
+            if (res?.recalculatedAttempts > 0) {
+              loadGrades();
+              notify(
+                `Soal diperbarui & ${res.recalculatedAttempts} nilai siswa otomatis dihitung ulang.`
+              );
+            } else {
+              notify(wasEdit ? 'Perubahan soal berhasil disimpan.' : 'Soal baru berhasil ditambahkan.');
+            }
           }}
           onClose={() => {
             setShowQuestionModal(false);
             setEditingQuestion(null);
+            setEditingQuestionNumber(null);
           }}
         />
       )}
