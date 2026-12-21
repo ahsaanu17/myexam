@@ -1315,7 +1315,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
 
                   {/* Grades Table */}
                   <div className="overflow-x-auto border border-stone-200 rounded-xl">
-                    <table className="w-full min-w-[780px] text-sm text-left">
+                    <table className="w-full min-w-[700px] text-sm text-left">
                       <thead className="bg-stone-50 text-xs uppercase text-slate-500 border-b border-stone-200">
                         <tr>
                           <th className="px-4 py-3 whitespace-nowrap">Siswa</th>
@@ -1352,38 +1352,38 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                 {row.finalScore ?? 0}
                               </td>
                               <td className="px-4 py-3 whitespace-nowrap">
-                                {row.status !== 'submitted' ? (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200 text-[11px] font-semibold whitespace-nowrap">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-stone-500" />
-                                    Mengerjakan
-                                  </span>
-                                ) : row.essayGraded ? (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold whitespace-nowrap">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                    Final
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold whitespace-nowrap">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                                    Esai Belum Dinilai
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-4 py-3 whitespace-nowrap">
-                                <div className="flex items-center justify-end gap-2">
+                                <div className="flex flex-col items-start gap-1.5">
+                                  {row.status !== 'submitted' ? (
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200 text-[11px] font-semibold whitespace-nowrap">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-stone-500" />
+                                      Mengerjakan
+                                    </span>
+                                  ) : row.essayGraded ? (
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold whitespace-nowrap">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                      Final
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold whitespace-nowrap">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                      Esai Belum Dinilai
+                                    </span>
+                                  )}
                                   <button
                                     onClick={() => openAttemptDetail(row.id)}
-                                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-800 border border-stone-300 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                                    className="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-800 border border-stone-300 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
                                   >
                                     Periksa
                                   </button>
-                                  <button
-                                    onClick={() => handleResetAttempt(row.id, row.studentName)}
-                                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
-                                  >
-                                    Ulang
-                                  </button>
                                 </div>
+                              </td>
+                              <td className="px-4 py-3 text-right whitespace-nowrap">
+                                <button
+                                  onClick={() => handleResetAttempt(row.id, row.studentName)}
+                                  className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                                >
+                                  Ulang
+                                </button>
                               </td>
                             </tr>
                           ))
