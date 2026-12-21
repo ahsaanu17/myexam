@@ -358,7 +358,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
     if (!window.confirm('Nilai seluruh jawaban esai yang belum dinilai sesuai filter saat ini?')) return;
     setGradingBatch(true);
     try {
-      const key = sessionStorage.getItem('examhub_gemini_key') || '';
+      const key = sessionStorage.getItem('myexam_gemini_key') || '';
       const headers = key ? { 'x-gemini-api-key': key } : {};
       const res = await apiFetch('/api/admin/attempts/grade-essays-batch', {
         method: 'POST',
@@ -421,7 +421,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <span className="font-display font-bold text-base block leading-tight">ExamHub Admin</span>
+              <span className="font-display font-bold text-base block leading-tight">MyExam Admin</span>
               <span className="text-[11px] text-rose-100/90">{userProfile.displayName}</span>
             </div>
           </div>
@@ -1058,7 +1058,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                               </div>
 
                               <div
-                                className="eh-content text-sm text-slate-800"
+                                className="myexam-content text-sm text-slate-800"
                                 dangerouslySetInnerHTML={{ __html: q.promptHtml }}
                               />
 
@@ -1256,7 +1256,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                         onClick={() =>
                           apiDownload(
                             `/api/admin/reports/pdf?classId=${gradeClassFilter}&examId=${gradeExamFilter}`,
-                            'laporan-nilai-examhub.pdf'
+                            'laporan-nilai-myexam.pdf'
                           ).catch((err) => notify(err.message))
                         }
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white text-xs font-bold cursor-pointer"
@@ -1268,7 +1268,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                         onClick={() =>
                           apiDownload(
                             `/api/admin/reports/csv?classId=${gradeClassFilter}&examId=${gradeExamFilter}`,
-                            'laporan-nilai-examhub.csv'
+                            'laporan-nilai-myexam.csv'
                           ).catch((err) => notify(err.message))
                         }
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 text-slate-700 text-xs font-bold hover:bg-stone-50 cursor-pointer"
@@ -1519,7 +1519,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                         Skor: {bd?.earned ?? 0} / {q.points}
                       </span>
                     </div>
-                    <div className="eh-content text-sm text-slate-800" dangerouslySetInnerHTML={{ __html: q.promptHtml }} />
+                    <div className="myexam-content text-sm text-slate-800" dangerouslySetInnerHTML={{ __html: q.promptHtml }} />
 
                     {q.type === 'pg_kompleks' && (
                       <div className="text-xs space-y-1 bg-stone-50 p-3 rounded-lg">

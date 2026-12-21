@@ -28,7 +28,7 @@ export default function LandingView({ onSignIn, onOpenSamplePreview, loadingPrev
             </div>
             <div>
               <span className="font-display font-bold text-lg text-slate-900 tracking-tight block leading-none">
-                ExamHub
+                MyExam
               </span>
               <span className="text-[11px] font-medium text-slate-500">
                 Ujian Digital Modern
@@ -195,7 +195,7 @@ export default function LandingView({ onSignIn, onOpenSamplePreview, loadingPrev
         <section id="keunggulan" className="mt-12 sm:mt-16">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-xs font-bold uppercase tracking-widest text-[#9F2D3A]">
-              Fitur Utama ExamHub
+              Fitur Utama MyExam
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
               Lengkap untuk Admin, tenang dan lancar untuk 30+ Siswa serentak
@@ -272,7 +272,7 @@ export default function LandingView({ onSignIn, onOpenSamplePreview, loadingPrev
       </main>
 
       <footer className="border-t border-stone-200/80 py-6 text-center text-xs text-slate-500 bg-white/60">
-        © {new Date().getFullYear()} ExamHub · Sistem Ujian Berbasis Komputer
+        © {new Date().getFullYear()} MyExam · Sistem Ujian Berbasis Komputer
       </footer>
     </div>
   );

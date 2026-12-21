@@ -248,7 +248,7 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <span className="font-display font-bold text-base block leading-tight">ExamHub Siswa</span>
+              <span className="font-display font-bold text-base block leading-tight">MyExam Siswa</span>
               <span className="text-[11px] text-rose-100/90">
                 {userProfile.displayName || userProfile.email}{' '}
                 {userProfile.nis ? `· NIS ${userProfile.nis}` : ''}

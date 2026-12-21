@@ -38,7 +38,7 @@ function isAnsweredClient(q, ans) {
 
 export default function ExamRoom({ session, userUid, onFinished, onExit, previewMode = false, onRequestSignIn }) {
   const { exam, questions, attempt, serverNow } = session;
-  const storageKey = previewMode ? null : `examhub_draft_${exam.id}_${userUid}`;
+  const storageKey = previewMode ? null : `myexam_draft_${exam.id}_${userUid}`;
 
   // Compute server-client clock drift so device clock manipulation never breaks timer
   const clockOffsetRef = useRef((serverNow || Date.now()) - Date.now());
@@ -487,7 +487,7 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
 
               {/* Prompt HTML */}
               <div
-                className="eh-content text-slate-800 text-base mb-5"
+                className="myexam-content text-slate-800 text-base mb-5"
                 dangerouslySetInnerHTML={{ __html: currentQ.promptHtml }}
               />
 

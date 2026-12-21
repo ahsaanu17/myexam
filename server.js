@@ -52,7 +52,7 @@ function generateClassCode(name = '') {
 }
 
 /**
- * Create the ExamHub Express application.
+ * Create the MyExam Express application.
  * Accepts optional { store, verifyToken } for deterministic automated testing.
  */
 export function createApp({ store, verifyToken } = {}) {
@@ -390,7 +390,7 @@ export function createApp({ store, verifyToken } = {}) {
 
   // ==================== PUBLIC HEALTH & KEY-FREE SAMPLE PREVIEW ====================
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'examhub-v2', serverNow: Date.now() });
+    res.json({ ok: true, service: 'myexam', serverNow: Date.now() });
   });
 
   /**
@@ -1371,7 +1371,7 @@ export function createApp({ store, verifyToken } = {}) {
     });
     const csv = generateCsvReport(rows);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="laporan-nilai-examhub.csv"');
+    res.setHeader('Content-Disposition', 'attachment; filename="laporan-nilai-myexam.csv"');
     res.send(csv);
   });
 
@@ -1382,12 +1382,12 @@ export function createApp({ store, verifyToken } = {}) {
       status: req.query.status,
     });
     const pdfBuf = await generatePdfReport({
-      title: 'Laporan Hasil Ujian — ExamHub',
+      title: 'Laporan Hasil Ujian — MyExam',
       subtitle: `Dicetak oleh ${req.userProfile.displayName} · ${new Date().toLocaleString('id-ID')}`,
       rows,
     });
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'attachment; filename="laporan-nilai-examhub.pdf"');
+    res.setHeader('Content-Disposition', 'attachment; filename="laporan-nilai-myexam.pdf"');
     res.send(pdfBuf);
   });
 
@@ -1844,6 +1844,6 @@ if (isMain) {
   const host = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
   const app = createApp();
   app.listen(port, host, () => {
-    console.log(`ExamHub v2 server running at http://localhost:${port}`);
+    console.log(`MyExam server running at http://localhost:${port}`);
   });
 }

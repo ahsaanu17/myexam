@@ -18,7 +18,7 @@ export default function PdfImportModal({ examId, examTitle, hasServerGeminiKey, 
   const [esaiCount, setEsaiCount] = useState(2);
   const [difficulty, setDifficulty] = useState('sedang');
   const [topic, setTopic] = useState('');
-  const [geminiKey, setGeminiKey] = useState(() => sessionStorage.getItem('examhub_gemini_key') || '');
+  const [geminiKey, setGeminiKey] = useState(() => sessionStorage.getItem('myexam_gemini_key') || '');
 
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -33,9 +33,9 @@ export default function PdfImportModal({ examId, examTitle, hasServerGeminiKey, 
       return;
     }
     if (geminiKey.trim()) {
-      sessionStorage.setItem('examhub_gemini_key', geminiKey.trim());
+      sessionStorage.setItem('myexam_gemini_key', geminiKey.trim());
     } else {
-      sessionStorage.removeItem('examhub_gemini_key');
+      sessionStorage.removeItem('myexam_gemini_key');
     }
 
     setGenerating(true);

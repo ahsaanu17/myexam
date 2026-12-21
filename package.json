@@ -1,9 +1,9 @@
 {
-  "name": "examhub-v2",
+  "name": "myexam",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "ExamHub v2 - Modern Computer Based Testing Platform (Admin & Student Portals)",
+  "description": "MyExam - Modern Computer Based Testing Platform (Admin & Student Portals)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

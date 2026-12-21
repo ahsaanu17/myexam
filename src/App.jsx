@@ -113,7 +113,7 @@ export default function App() {
       <div className="min-h-screen bg-[#FAF8F3] flex items-center justify-center">
         <div className="text-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[#9F2D3A] mx-auto" />
-          <p className="text-sm font-semibold text-slate-600">Memuat ExamHub...</p>
+          <p className="text-sm font-semibold text-slate-600">Memuat MyExam...</p>
         </div>
       </div>
     );

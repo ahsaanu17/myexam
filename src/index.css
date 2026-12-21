@@ -33,15 +33,15 @@ h1, h2, h3, h4, .font-display {
   background-size: 28px 28px;
 }
 
-.eh-content {
+.myexam-content {
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
-.eh-content p { margin-bottom: 0.65rem; }
-.eh-content p:last-child { margin-bottom: 0; }
-.eh-content ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.65rem; }
-.eh-content ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 0.65rem; }
-.eh-content pre {
+.myexam-content p { margin-bottom: 0.65rem; }
+.myexam-content p:last-child { margin-bottom: 0; }
+.myexam-content ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.65rem; }
+.myexam-content ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 0.65rem; }
+.myexam-content pre {
   background: #0F172A;
   color: #F8FAFC;
   padding: 0.85rem 1rem;
@@ -50,19 +50,19 @@ h1, h2, h3, h4, .font-display {
   font-size: 0.875rem;
   margin: 0.75rem 0;
 }
-.eh-content code {
+.myexam-content code {
   background: #F1F5F9;
   color: #9F2D3A;
   padding: 0.12rem 0.35rem;
   border-radius: 0.35rem;
   font-size: 0.9em;
 }
-.eh-content pre code {
+.myexam-content pre code {
   background: transparent;
   color: inherit;
   padding: 0;
 }
-.eh-content blockquote {
+.myexam-content blockquote {
   background: #FAF8F3;
   border: 1px solid #E7DFC8;
   border-left: 4px solid #9F2D3A;
@@ -72,10 +72,10 @@ h1, h2, h3, h4, .font-display {
   margin: 0 0 1.15rem 0;
   font-size: 0.94rem;
 }
-.eh-content blockquote strong {
+.myexam-content blockquote strong {
   color: #7F1F2B;
 }
-.eh-content img {
+.myexam-content img {
   max-width: 100%;
   max-height: 420px;
   border-radius: 0.75rem;

@@ -1,4 +1,4 @@
-# ExamHub v2 — Platform Ujian Digital Modern (CBT)
+# MyExam — Platform Ujian Digital Modern (CBT)
 
 Platform Computer Based Testing (CBT) modern untuk **Portal Admin** dan **Portal Siswa**, dirancang untuk berjalan aman dan stabil bagi 30+ siswa secara bersamaan.
 
