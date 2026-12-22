@@ -22,6 +22,7 @@ export default function QuestionEditorModal({
   initialQuestion,
   questionNumber = null,
   examHasAttempts = false,
+  otherQuestionsTotalPoints = 0,
   onSaved,
   onClose,
 }) {
@@ -30,7 +31,9 @@ export default function QuestionEditorModal({
   const [promptHtml, setPromptHtml] = useState(initialQuestion?.promptHtml || '');
   const [showPreview, setShowPreview] = useState(false);
   const [imageId, setImageId] = useState(initialQuestion?.imageId || '');
-  const [points, setPoints] = useState(initialQuestion?.points ?? 10);
+  const [points, setPoints] = useState(
+    initialQuestion?.points ?? (initialQuestion?.type === 'benar_salah' ? 1 : 2)
+  );
 
   const [options, setOptions] = useState(
     initialQuestion?.options?.length >= 2
@@ -53,13 +56,21 @@ export default function QuestionEditorModal({
       ? initialQuestion.statements.map((s) => ({ id: s.id, text: s.text }))
       : [
           { id: 'S1', text: '' },
-          { id: 'S2', text: '' },
         ]
   );
   const [correctMap, setCorrectMap] = useState(
     initialQuestion?.correctMap && Object.keys(initialQuestion.correctMap).length > 0
       ? { ...initialQuestion.correctMap }
-      : { S1: true, S2: false }
+      : { S1: true }
+  );
+  const [requireReason, setRequireReason] = useState(
+    initialQuestion ? Boolean(initialQuestion.requireReason || Number(initialQuestion.reasonPoints) > 0) : true
+  );
+  const [reasonPoints, setReasonPoints] = useState(
+    initialQuestion ? Number(initialQuestion.reasonPoints ?? 0) : 2
+  );
+  const [reasonRubric, setReasonRubric] = useState(
+    initialQuestion?.reasonRubric || initialQuestion?.reasonSampleAnswer || ''
   );
 
   const [rubric, setRubric] = useState(initialQuestion?.rubric || '');
@@ -67,6 +78,13 @@ export default function QuestionEditorModal({
   const [uploadingImg, setUploadingImg] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const thisQuestionTotal =
+    Math.round(
+      ((Number(points) || 0) + (type === 'benar_salah' && requireReason ? Number(reasonPoints) || 0 : 0)) * 100
+    ) / 100;
+  const projectedExamTotal = Math.round(((Number(otherQuestionsTotalPoints) || 0) + thisQuestionTotal) * 100) / 100;
+  const exceedsMax100 = projectedExamTotal > 100.001;
 
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -110,6 +128,10 @@ export default function QuestionEditorModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (exceedsMax100) {
+      setError(`Total poin ujian tidak boleh melebihi 100 (saat ini akan menjadi ${projectedExamTotal} poin).`);
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -132,6 +154,10 @@ export default function QuestionEditorModal({
         correctOptionIds: type === 'pg_kompleks' ? correctOptionIds : [],
         statements: type === 'benar_salah' ? statements : [],
         correctMap: type === 'benar_salah' ? correctMap : {},
+        requireReason: type === 'benar_salah' ? requireReason : false,
+        reasonPoints: type === 'benar_salah' && requireReason ? Number(reasonPoints) : 0,
+        reasonRubric: type === 'benar_salah' && requireReason ? reasonRubric : '',
+        reasonSampleAnswer: type === 'benar_salah' && requireReason ? reasonRubric : '',
         rubric: type === 'esai' ? rubric : '',
         sampleAnswer: type === 'esai' ? sampleAnswer : '',
       };
@@ -169,6 +195,29 @@ export default function QuestionEditorModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 flex-1">
+          {/* Live 100-Point Budget Bar */}
+          <div
+            className={`rounded-xl border p-3 text-xs flex flex-wrap items-center justify-between gap-2 ${
+              exceedsMax100
+                ? 'bg-rose-50 border-rose-300 text-rose-800'
+                : Math.abs(projectedExamTotal - 100) < 0.01
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                : 'bg-amber-50 border-amber-200 text-amber-900'
+            }`}
+          >
+            <span>
+              Total Poin Ujian setelah disimpan:{' '}
+              <strong className="font-display text-sm">{projectedExamTotal} / 100 poin</strong>
+            </span>
+            <span className="font-semibold">
+              {exceedsMax100
+                ? `Kelebihan ${Math.round((projectedExamTotal - 100) * 100) / 100} poin — kurangi bobot!`
+                : Math.abs(projectedExamTotal - 100) < 0.01
+                ? 'Pas 100 Poin ✓'
+                : `Sisa ${Math.round((100 - projectedExamTotal) * 100) / 100} poin menuju 100`}
+            </span>
+          </div>
+
           {isEdit && examHasAttempts && (
             <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 leading-relaxed">
               <strong>Mode Edit Aman:</strong> Ujian ini sudah memiliki jawaban siswa. Jenis soal dikunci agar struktur jawaban tidak rusak; perubahan kunci jawaban atau bobot poin akan <strong>otomatis menghitung ulang</strong> nilai siswa yang sudah submit.
@@ -181,20 +230,30 @@ export default function QuestionEditorModal({
               <select
                 value={type}
                 disabled={isEdit && examHasAttempts}
-                onChange={(e) => setType(e.target.value)}
+                onChange={(e) => {
+                  const nextType = e.target.value;
+                  setType(nextType);
+                  if (!isEdit && nextType === 'benar_salah') {
+                    setPoints(1);
+                    setRequireReason(true);
+                    setReasonPoints(2);
+                  }
+                }}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold bg-white disabled:bg-stone-100 disabled:text-slate-500 disabled:cursor-not-allowed"
               >
                 <option value="pg_kompleks">Pilihan Ganda Kompleks (Multi-pilih)</option>
-                <option value="benar_salah">Benar / Salah (Pernyataan)</option>
+                <option value="benar_salah">Benar / Salah + Alasan</option>
                 <option value="esai">Esai Uraian</option>
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">Bobot Poin</label>
+              <label className="text-xs font-bold text-slate-700 block mb-1">
+                {type === 'benar_salah' ? 'Poin Pilihan Benar/Salah (Otomatis)' : 'Bobot Poin'}
+              </label>
               <input
                 type="number"
                 min={0.5}
-                max={1000}
+                max={100}
                 step="any"
                 required
                 value={points}
@@ -345,62 +404,113 @@ export default function QuestionEditorModal({
             </div>
           )}
 
-          {/* Benar / Salah Statements */}
+          {/* Benar / Salah Statements + Alasan */}
           {type === 'benar_salah' && (
-            <div className="space-y-2.5 bg-stone-50 p-4 rounded-xl border border-stone-200">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700">
-                  Daftar Pernyataan & Kunci Benar / Salah
-                </span>
-                {statements.length < 10 && (
-                  <button
-                    type="button"
-                    onClick={addStatement}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#9F2D3A] hover:underline cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Tambah Pernyataan
-                  </button>
-                )}
-              </div>
-
-              {statements.map((st, idx) => (
-                <div key={st.id} className="flex items-center gap-2">
-                  <span className="w-6 text-xs font-bold text-slate-500">{idx + 1}.</span>
-                  <input
-                    type="text"
-                    required
-                    value={st.text}
-                    onChange={(e) =>
-                      setStatements(statements.map((s, i) => (i === idx ? { ...s, text: e.target.value } : s)))
-                    }
-                    placeholder={`Pernyataan ${idx + 1}`}
-                    className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
-                  />
-                  <select
-                    value={correctMap[st.id] ? 'true' : 'false'}
-                    onChange={(e) => setCorrectMap({ ...correctMap, [st.id]: e.target.value === 'true' })}
-                    className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold"
-                  >
-                    <option value="true">Benar</option>
-                    <option value="false">Salah</option>
-                  </select>
-                  {statements.length > 1 && (
+            <div className="space-y-3">
+              <div className="space-y-2.5 bg-stone-50 p-4 rounded-xl border border-stone-200">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-700">
+                    Daftar Pernyataan & Kunci Benar / Salah
+                  </span>
+                  {statements.length < 10 && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setStatements(statements.filter((_, i) => i !== idx));
-                        const nextMap = { ...correctMap };
-                        delete nextMap[st.id];
-                        setCorrectMap(nextMap);
-                      }}
-                      className="p-1 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"
-                      title="Hapus pernyataan"
+                      onClick={addStatement}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#9F2D3A] hover:underline cursor-pointer"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Plus className="w-3.5 h-3.5" /> Tambah Pernyataan
                     </button>
                   )}
                 </div>
-              ))}
+
+                {statements.map((st, idx) => (
+                  <div key={st.id} className="flex items-center gap-2">
+                    <span className="w-6 text-xs font-bold text-slate-500">{idx + 1}.</span>
+                    <input
+                      type="text"
+                      required
+                      value={st.text}
+                      onChange={(e) =>
+                        setStatements(statements.map((s, i) => (i === idx ? { ...s, text: e.target.value } : s)))
+                      }
+                      placeholder={`Pernyataan ${idx + 1}`}
+                      className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                    />
+                    <select
+                      value={correctMap[st.id] ? 'true' : 'false'}
+                      onChange={(e) => setCorrectMap({ ...correctMap, [st.id]: e.target.value === 'true' })}
+                      className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold"
+                    >
+                      <option value="true">Benar</option>
+                      <option value="false">Salah</option>
+                    </select>
+                    {statements.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStatements(statements.filter((_, i) => i !== idx));
+                          const nextMap = { ...correctMap };
+                          delete nextMap[st.id];
+                          setCorrectMap(nextMap);
+                        }}
+                        className="p-1 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"
+                        title="Hapus pernyataan"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Alasan (Dinilai Guru) */}
+              <div className="bg-amber-50/50 border border-amber-200 rounded-xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={requireReason}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setRequireReason(checked);
+                        if (checked && Number(reasonPoints) <= 0) setReasonPoints(2);
+                        if (!checked) setReasonPoints(0);
+                      }}
+                      className="w-4 h-4 accent-[#9F2D3A]"
+                    />
+                    Sertakan Kolom Alasan (Mengapa Benar / Salah — Dinilai Guru)
+                  </label>
+                  {requireReason && (
+                    <label className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900">
+                      Poin Alasan:
+                      <input
+                        type="number"
+                        min={0.5}
+                        max={100}
+                        step="any"
+                        required
+                        value={reasonPoints}
+                        onChange={(e) => setReasonPoints(Number(e.target.value))}
+                        className="w-20 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-900"
+                      />
+                    </label>
+                  )}
+                </div>
+                {requireReason && (
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                      Acuan / Kunci Alasan (Hanya terlihat oleh Admin saat menilai)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={reasonRubric}
+                      onChange={(e) => setReasonRubric(e.target.value)}
+                      placeholder="Contoh: Seharusnya disebut Komplikasi (Resolusi adalah penyelesaian masalah)."
+                      className="w-full rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -450,7 +560,7 @@ export default function QuestionEditorModal({
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || exceedsMax100}
               className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}

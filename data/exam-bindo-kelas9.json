@@ -1,0 +1,1089 @@
+{
+  "exam": {
+    "id": "exam_bindo_kelas9",
+    "seedVersion": 2,
+    "title": "Latihan Bahasa Indonesia Kelas 9",
+    "description": "Majas Perbandingan, Teks Rekon Kritis & Kata Serapan · 20 PG Kompleks (40 poin) + 10 Benar/Salah & Alasan (10 + 20 poin) + 3 Esai (30 poin) = 100 Poin.",
+    "classIds": [
+      "kelas_9"
+    ],
+    "durationMinutes": 60,
+    "status": "published",
+    "requireToken": false,
+    "token": "BINDO9",
+    "shuffleQuestions": false,
+    "shuffleOptions": false,
+    "maxTabSwitches": 3,
+    "showResultToStudent": true,
+    "partialScoring": true
+  },
+  "questions": [
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Menunggu Hujan Reda &amp; Pojok Mading</strong></p><p>(1) Hujan turun deras membasahi halaman sekolah sejak pukul 15.00 WIB. Di teras kelas, Dara berbisik, “Langit kembali menumpahkan rindunya sore ini.” Bertahun-tahun ayahnya banting tulang demi sekolah anak-anaknya, sementara di kantor orang saling berebut kursi empuk. (2) Di mading sekolah tertulis: “Buku adalah jendela dunia.” Di sampingnya: “Ilmu menerangi pikiran laksana pelita,” dan “Pucuk cemara menari-nari ditiup angin, sementara sorak penonton membelah angkasa.”</p></blockquote><p>Ungkapan “Buku adalah jendela dunia” pada Teks 1 termasuk majas …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Metafora (membandingkan langsung tanpa kata penghubung)."
+        },
+        {
+          "id": "B",
+          "text": "Kalimat fakta dari teks rekon."
+        },
+        {
+          "id": "C",
+          "text": "Simile (memakai kata seperti atau bagai)."
+        },
+        {
+          "id": "D",
+          "text": "Litotes (merendahkan kenyataan demi kesantunan)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Menunggu Hujan Reda &amp; Pojok Mading</strong></p><p>(1) Hujan turun deras membasahi halaman sekolah sejak pukul 15.00 WIB. Di teras kelas, Dara berbisik, “Langit kembali menumpahkan rindunya sore ini.” Bertahun-tahun ayahnya banting tulang demi sekolah anak-anaknya, sementara di kantor orang saling berebut kursi empuk. (2) Di mading sekolah tertulis: “Buku adalah jendela dunia.” Di sampingnya: “Ilmu menerangi pikiran laksana pelita,” dan “Pucuk cemara menari-nari ditiup angin, sementara sorak penonton membelah angkasa.”</p></blockquote><p>Ungkapan mana saja pada paragraf (1) Teks 1 yang bermakna konotatif (kias)? (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“hujan turun deras sejak pukul 15.00 WIB.”"
+        },
+        {
+          "id": "B",
+          "text": "“berebut kursi empuk.”"
+        },
+        {
+          "id": "C",
+          "text": "“membasahi halaman sekolah.”"
+        },
+        {
+          "id": "D",
+          "text": "“Langit kembali menumpahkan rindunya.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Menunggu Hujan Reda &amp; Pojok Mading</strong></p><p>(1) Hujan turun deras membasahi halaman sekolah sejak pukul 15.00 WIB. Di teras kelas, Dara berbisik, “Langit kembali menumpahkan rindunya sore ini.” Bertahun-tahun ayahnya banting tulang demi sekolah anak-anaknya, sementara di kantor orang saling berebut kursi empuk. (2) Di mading sekolah tertulis: “Buku adalah jendela dunia.” Di sampingnya: “Ilmu menerangi pikiran laksana pelita,” dan “Pucuk cemara menari-nari ditiup angin, sementara sorak penonton membelah angkasa.”</p></blockquote><p>Kalimat “Ilmu menerangi pikiran laksana pelita” memakai majas simile karena …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Memberi sifat manusia kepada benda mati."
+        },
+        {
+          "id": "B",
+          "text": "Melebih-lebihkan kenyataan."
+        },
+        {
+          "id": "C",
+          "text": "Menyebutkan data angka pasti."
+        },
+        {
+          "id": "D",
+          "text": "Menggunakan kata pembanding ‘laksana’."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Menunggu Hujan Reda &amp; Pojok Mading</strong></p><p>(1) Hujan turun deras membasahi halaman sekolah sejak pukul 15.00 WIB. Di teras kelas, Dara berbisik, “Langit kembali menumpahkan rindunya sore ini.” Bertahun-tahun ayahnya banting tulang demi sekolah anak-anaknya, sementara di kantor orang saling berebut kursi empuk. (2) Di mading sekolah tertulis: “Buku adalah jendela dunia.” Di sampingnya: “Ilmu menerangi pikiran laksana pelita,” dan “Pucuk cemara menari-nari ditiup angin, sementara sorak penonton membelah angkasa.”</p></blockquote><p>Pernyataan yang BENAR mengenai fungsi majas perbandingan pada Teks 1 adalah … (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Pucuk cemara menari-nari” adalah personifikasi."
+        },
+        {
+          "id": "B",
+          "text": "“sorak penonton membelah angkasa” adalah hiperbola."
+        },
+        {
+          "id": "C",
+          "text": "“kursi empuk” bermakna denotatif tentang sofa di ruang tamu."
+        },
+        {
+          "id": "D",
+          "text": "“banting tulang” adalah idiom bermakna bekerja sangat keras."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Dari Paman, Ayat, Puisi, hingga Lirik Lagu</strong></p><p>Paman berkata ramah: “Silakan mampir ke gubuk kami yang sempit ini, dan cicipi jamuan ala kadarnya.” Ia juga berpesan, “Hidup itu bahtera di lautan luas; sabar adalah kemudinya, ilmu adalah kompasnya, dan doa adalah layarnya.” Di karya sastra &amp; kitab suci kita mengenal: (1) QS. Al-Baqarah: 187, “…adalah pakaian bagimu…”; (2) QS. Al-Jumu’ah: 5, “…seperti keledai yang membawa kitab-kitab tebal”; (3) QS. At-Takwir: 18, “Demi subuh apabila fajarnya mulai bernapas”; (4) Sapardi: “Tak ada yang lebih tabah dari hujan bulan Juni…”; (5) Tulus: “…latarmu dan latarku”; serta (6) .Feast: “Taman Eden dengan wi-fi dan kamera depan…”</p></blockquote><p>Manakah pasangan kutipan dan jenis majas pada Teks 2 yang BENAR?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "QS. At-Takwir: 18 (“fajarnya mulai bernapas”) — Alegori."
+        },
+        {
+          "id": "B",
+          "text": "QS. Al-Jumu’ah: 5 (“seperti keledai…”) — Litotes."
+        },
+        {
+          "id": "C",
+          "text": "“gubuk kami yang sempit” — Hiperbola."
+        },
+        {
+          "id": "D",
+          "text": "Perumpamaan bahtera, kemudi, kompas, layar — Simile."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Dari Paman, Ayat, Puisi, hingga Lirik Lagu</strong></p><p>Paman berkata ramah: “Silakan mampir ke gubuk kami yang sempit ini, dan cicipi jamuan ala kadarnya.” Ia juga berpesan, “Hidup itu bahtera di lautan luas; sabar adalah kemudinya, ilmu adalah kompasnya, dan doa adalah layarnya.” Di karya sastra &amp; kitab suci kita mengenal: (1) QS. Al-Baqarah: 187, “…adalah pakaian bagimu…”; (2) QS. Al-Jumu’ah: 5, “…seperti keledai yang membawa kitab-kitab tebal”; (3) QS. At-Takwir: 18, “Demi subuh apabila fajarnya mulai bernapas”; (4) Sapardi: “Tak ada yang lebih tabah dari hujan bulan Juni…”; (5) Tulus: “…latarmu dan latarku”; serta (6) .Feast: “Taman Eden dengan wi-fi dan kamera depan…”</p></blockquote><p>Tafsiran makna kias mana yang TEPAT untuk kutipan puisi dan lirik modern pada Teks 2? (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Pada kutipan (6), “Taman Eden dengan wi-fi dan kamera depan” menyindir ruang media sosial."
+        },
+        {
+          "id": "B",
+          "text": "Pada kutipan (4), kalimat itu adalah laporan cuaca ilmiah."
+        },
+        {
+          "id": "C",
+          "text": "Pada kutipan (6), lirik itu bermakna denotatif tentang taman kota biasa."
+        },
+        {
+          "id": "D",
+          "text": "Pada kutipan (4), hujan dipersonifikasikan memiliki sifat tabah."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Dari Paman, Ayat, Puisi, hingga Lirik Lagu</strong></p><p>Paman berkata ramah: “Silakan mampir ke gubuk kami yang sempit ini, dan cicipi jamuan ala kadarnya.” Ia juga berpesan, “Hidup itu bahtera di lautan luas; sabar adalah kemudinya, ilmu adalah kompasnya, dan doa adalah layarnya.” Di karya sastra &amp; kitab suci kita mengenal: (1) QS. Al-Baqarah: 187, “…adalah pakaian bagimu…”; (2) QS. Al-Jumu’ah: 5, “…seperti keledai yang membawa kitab-kitab tebal”; (3) QS. At-Takwir: 18, “Demi subuh apabila fajarnya mulai bernapas”; (4) Sapardi: “Tak ada yang lebih tabah dari hujan bulan Juni…”; (5) Tulus: “…latarmu dan latarku”; serta (6) .Feast: “Taman Eden dengan wi-fi dan kamera depan…”</p></blockquote><p>Perbedaan paling tepat antara metafora dan alegori adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Alegori hanya boleh dipakai dalam teks berita faktual."
+        },
+        {
+          "id": "B",
+          "text": "Metafora biasanya membandingkan satu objek dalam ungkapan singkat, sedangkan alegori berupa rangkaian kiasan berkelanjutan dalam satu kesatuan makna."
+        },
+        {
+          "id": "C",
+          "text": "Metafora selalu memakai kata seperti/bagai, sedangkan alegori tidak."
+        },
+        {
+          "id": "D",
+          "text": "Metafora selalu bermakna harfiah tanpa kiasan."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Dari Paman, Ayat, Puisi, hingga Lirik Lagu</strong></p><p>Paman berkata ramah: “Silakan mampir ke gubuk kami yang sempit ini, dan cicipi jamuan ala kadarnya.” Ia juga berpesan, “Hidup itu bahtera di lautan luas; sabar adalah kemudinya, ilmu adalah kompasnya, dan doa adalah layarnya.” Di karya sastra &amp; kitab suci kita mengenal: (1) QS. Al-Baqarah: 187, “…adalah pakaian bagimu…”; (2) QS. Al-Jumu’ah: 5, “…seperti keledai yang membawa kitab-kitab tebal”; (3) QS. At-Takwir: 18, “Demi subuh apabila fajarnya mulai bernapas”; (4) Sapardi: “Tak ada yang lebih tabah dari hujan bulan Juni…”; (5) Tulus: “…latarmu dan latarku”; serta (6) .Feast: “Taman Eden dengan wi-fi dan kamera depan…”</p></blockquote><p>Mengapa Paman menyebut rumahnya yang sebenarnya luas sebagai “gubuk kami yang sempit ini”?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Sebagai bentuk asumsi tanpa bukti."
+        },
+        {
+          "id": "B",
+          "text": "Sebagai laporan ukuran luas tanah yang terukur."
+        },
+        {
+          "id": "C",
+          "text": "Sebagai bentuk majas hiperbola untuk menyombongkan kekayaan."
+        },
+        {
+          "id": "D",
+          "text": "Sebagai bentuk majas litotes untuk menunjukkan kerendahan hati dan kesantunan."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Dari Paman, Ayat, Puisi, hingga Lirik Lagu</strong></p><p>Paman berkata ramah: “Silakan mampir ke gubuk kami yang sempit ini, dan cicipi jamuan ala kadarnya.” Ia juga berpesan, “Hidup itu bahtera di lautan luas; sabar adalah kemudinya, ilmu adalah kompasnya, dan doa adalah layarnya.” Di karya sastra &amp; kitab suci kita mengenal: (1) QS. Al-Baqarah: 187, “…adalah pakaian bagimu…”; (2) QS. Al-Jumu’ah: 5, “…seperti keledai yang membawa kitab-kitab tebal”; (3) QS. At-Takwir: 18, “Demi subuh apabila fajarnya mulai bernapas”; (4) Sapardi: “Tak ada yang lebih tabah dari hujan bulan Juni…”; (5) Tulus: “…latarmu dan latarku”; serta (6) .Feast: “Taman Eden dengan wi-fi dan kamera depan…”</p></blockquote><p>Pasangan idiom populer dan artinya yang TEPAT adalah … (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“banting tulang” — pergi meninggalkan tempat."
+        },
+        {
+          "id": "B",
+          "text": "“angkat kaki” — bekerja sangat keras."
+        },
+        {
+          "id": "C",
+          "text": "“buah bibir” — bahan pembicaraan orang banyak."
+        },
+        {
+          "id": "D",
+          "text": "“berkepala dingin” — tetap tenang dan sabar saat berpikir."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Pesan Berantai @info_kantin_viral</strong></p><p>(1) Selasa pukul 09.30 WIB, tiga siswa kelas 9B merasa mual seusai istirahat pertama. (2) Mereka dibawa ke UKS untuk diperiksa petugas. (3) Menurut saya, kantin sekolah terlalu sempit dan kurang nyaman. (4) Jangan-jangan makanan di sana memakai bahan kedaluwarsa! (5) Pukul 11.00 WIB, sekolah mengumumkan ketiga siswa itu belum sarapan sebelum olahraga.</p></blockquote><p>Urutan tiga struktur baku teks rekon adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Definisi Umum → Simpulan → Komplikasi."
+        },
+        {
+          "id": "B",
+          "text": "Reorientasi → Orientasi → Urutan Peristiwa."
+        },
+        {
+          "id": "C",
+          "text": "Tujuan → Alat & Bahan → Langkah."
+        },
+        {
+          "id": "D",
+          "text": "Orientasi → Urutan Peristiwa → Reorientasi."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Pesan Berantai @info_kantin_viral</strong></p><p>(1) Selasa pukul 09.30 WIB, tiga siswa kelas 9B merasa mual seusai istirahat pertama. (2) Mereka dibawa ke UKS untuk diperiksa petugas. (3) Menurut saya, kantin sekolah terlalu sempit dan kurang nyaman. (4) Jangan-jangan makanan di sana memakai bahan kedaluwarsa! (5) Pukul 11.00 WIB, sekolah mengumumkan ketiga siswa itu belum sarapan sebelum olahraga.</p></blockquote><p>Manakah kalimat pada Teks 3 yang murni FAKTA? (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Kalimat (3) — “Menurut saya, kantin terlalu sempit.”"
+        },
+        {
+          "id": "B",
+          "text": "Kalimat (5) — pukul 11.00 WIB, sekolah mengumumkan ketiga siswa belum sarapan."
+        },
+        {
+          "id": "C",
+          "text": "Kalimat (1) — Selasa pukul 09.30 WIB, tiga siswa kelas 9B merasa mual."
+        },
+        {
+          "id": "D",
+          "text": "Kalimat (4) — “Jangan-jangan memakai bahan kedaluwarsa!”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B",
+        "C"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Pesan Berantai @info_kantin_viral</strong></p><p>(1) Selasa pukul 09.30 WIB, tiga siswa kelas 9B merasa mual seusai istirahat pertama. (2) Mereka dibawa ke UKS untuk diperiksa petugas. (3) Menurut saya, kantin sekolah terlalu sempit dan kurang nyaman. (4) Jangan-jangan makanan di sana memakai bahan kedaluwarsa! (5) Pukul 11.00 WIB, sekolah mengumumkan ketiga siswa itu belum sarapan sebelum olahraga.</p></blockquote><p>Mengapa kalimat (4) “Jangan-jangan makanan di sana memakai bahan kedaluwarsa!” disebut ASUMSI?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Karena termasuk kalimat perintah imperatif."
+        },
+        {
+          "id": "B",
+          "text": "Karena mencantumkan jam dan tempat kejadian secara akurat."
+        },
+        {
+          "id": "C",
+          "text": "Karena berupa dugaan sementara tanpa bukti dan memakai kata spekulatif ‘jangan-jangan’."
+        },
+        {
+          "id": "D",
+          "text": "Karena dilengkapi hasil uji laboratorium resmi."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "C"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Pesan Berantai @info_kantin_viral</strong></p><p>(1) Selasa pukul 09.30 WIB, tiga siswa kelas 9B merasa mual seusai istirahat pertama. (2) Mereka dibawa ke UKS untuk diperiksa petugas. (3) Menurut saya, kantin sekolah terlalu sempit dan kurang nyaman. (4) Jangan-jangan makanan di sana memakai bahan kedaluwarsa! (5) Pukul 11.00 WIB, sekolah mengumumkan ketiga siswa itu belum sarapan sebelum olahraga.</p></blockquote><p>Kaidah kebahasaan wajib teks rekon yang sesuai materi adalah … (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Verba material (melapor, memeriksa, mengumumkan)."
+        },
+        {
+          "id": "B",
+          "text": "Pronomina netral dan keterangan waktu/tempat spesifik."
+        },
+        {
+          "id": "C",
+          "text": "Majas hiperbola di setiap kalimat."
+        },
+        {
+          "id": "D",
+          "text": "Konjungsi temporal (Awalnya, Kemudian, Setelah itu, Akhirnya)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Kronologi Lari Estafet, Diksi &amp; Kliping Berita</strong></p><p>Kalimat acak: (1) Setelah itu, panitia memeriksa video garisfinis pukul 10.15 WIB. (2) Sabtu pukul 09.40 WIB, fi nal estafet digelar di lintasan sekolah. (3) Akhirnya, pukul 10.30 WIB juri mengumumkan pemenang. (4) Kemudian, pukul 09.50 WIB muncul beda pendapat di garisfinis. Kliping berita: “Realisasi KUR tercatat Rp299 triliun hingga November 2026. Program insentiffiskal Rp1 triliun ini diharapkan mendorong kepala daerah bersaing sehat. Dalam rubrik opini, pengamat menilai wacana ambang batas parlemen dari 4% ke 5–7% perlu ditimbang matang.”</p></blockquote><p>Urutan kronologis yang tepat untuk kalimat (1)–(4) adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "(4) → (2) → (3) → (1)."
+        },
+        {
+          "id": "B",
+          "text": "(2) → (4) → (1) → (3)."
+        },
+        {
+          "id": "C",
+          "text": "(1) → (2) → (3) → (4)."
+        },
+        {
+          "id": "D",
+          "text": "(3) → (1) → (4) → (2)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Kronologi Lari Estafet, Diksi &amp; Kliping Berita</strong></p><p>Kalimat acak: (1) Setelah itu, panitia memeriksa video garisfinis pukul 10.15 WIB. (2) Sabtu pukul 09.40 WIB, fi nal estafet digelar di lintasan sekolah. (3) Akhirnya, pukul 10.30 WIB juri mengumumkan pemenang. (4) Kemudian, pukul 09.50 WIB muncul beda pendapat di garisfinis. Kliping berita: “Realisasi KUR tercatat Rp299 triliun hingga November 2026. Program insentiffiskal Rp1 triliun ini diharapkan mendorong kepala daerah bersaing sehat. Dalam rubrik opini, pengamat menilai wacana ambang batas parlemen dari 4% ke 5–7% perlu ditimbang matang.”</p></blockquote><p>Manakah kalimat berikut yang SUDAH objektif untuk mengganti “GEGER! Ratusan siswa mengamuk karena rapor telat!”?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“HEBOH! Siswa murka berat menunggu rapor!”"
+        },
+        {
+          "id": "B",
+          "text": "“Siswa menyerbu ruang guru bak gelombang tsunami.”"
+        },
+        {
+          "id": "C",
+          "text": "“Parah banget, guru pasti sengaja menahan rapor!”"
+        },
+        {
+          "id": "D",
+          "text": "“Menurutku, rapor tidak perlu dibagikan kalau telat.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Kronologi Lari Estafet, Diksi &amp; Kliping Berita</strong></p><p>Kalimat acak: (1) Setelah itu, panitia memeriksa video garisfinis pukul 10.15 WIB. (2) Sabtu pukul 09.40 WIB, fi nal estafet digelar di lintasan sekolah. (3) Akhirnya, pukul 10.30 WIB juri mengumumkan pemenang. (4) Kemudian, pukul 09.50 WIB muncul beda pendapat di garisfinis. Kliping berita: “Realisasi KUR tercatat Rp299 triliun hingga November 2026. Program insentiffiskal Rp1 triliun ini diharapkan mendorong kepala daerah bersaing sehat. Dalam rubrik opini, pengamat menilai wacana ambang batas parlemen dari 4% ke 5–7% perlu ditimbang matang.”</p></blockquote><p>Pada kliping berita Teks 4, mana pemisahan FAKTA dan OPINI yang benar?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Seluruh isi berita media massa otomatis menjadi opini."
+        },
+        {
+          "id": "B",
+          "text": "Nominal Rp299 triliun adalah opini, sedangkan kata “diharapkan” adalah fakta terukur."
+        },
+        {
+          "id": "C",
+          "text": "“Realisasi KUR tercatat Rp299 triliun hingga November 2026” = fakta; “diharapkan mendorong kepala daerah bersaing sehat” = opini/harapan."
+        },
+        {
+          "id": "D",
+          "text": "Keduanya adalah asumsi tanpa sumber."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "C"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Kronologi Lari Estafet, Diksi &amp; Kliping Berita</strong></p><p>Kalimat acak: (1) Setelah itu, panitia memeriksa video garisfinis pukul 10.15 WIB. (2) Sabtu pukul 09.40 WIB, fi nal estafet digelar di lintasan sekolah. (3) Akhirnya, pukul 10.30 WIB juri mengumumkan pemenang. (4) Kemudian, pukul 09.50 WIB muncul beda pendapat di garisfinis. Kliping berita: “Realisasi KUR tercatat Rp299 triliun hingga November 2026. Program insentiffiskal Rp1 triliun ini diharapkan mendorong kepala daerah bersaing sehat. Dalam rubrik opini, pengamat menilai wacana ambang batas parlemen dari 4% ke 5–7% perlu ditimbang matang.”</p></blockquote><p>Manakah kalimat yang sudah tepat sebagai bagian laporan teks rekon objektif? (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Genangan setinggi 15 cm di Jalan Merdeka memperlambat arus kendaraan selama 20 menit pukul 06.45 WIB.”"
+        },
+        {
+          "id": "B",
+          "text": "“Banjir bandang melumpuhkan total akses sekolah, suasana mencekam!”"
+        },
+        {
+          "id": "C",
+          "text": "“Oknum panitia diduga kuat menggelapkan dana tiket!”"
+        },
+        {
+          "id": "D",
+          "text": "“Panitia menyerahkan laporan penjualan 250 tiket kepada pembina OSIS untuk diaudit.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Kronologi Lari Estafet, Diksi &amp; Kliping Berita</strong></p><p>Kalimat acak: (1) Setelah itu, panitia memeriksa video garisfinis pukul 10.15 WIB. (2) Sabtu pukul 09.40 WIB, fi nal estafet digelar di lintasan sekolah. (3) Akhirnya, pukul 10.30 WIB juri mengumumkan pemenang. (4) Kemudian, pukul 09.50 WIB muncul beda pendapat di garisfinis. Kliping berita: “Realisasi KUR tercatat Rp299 triliun hingga November 2026. Program insentiffiskal Rp1 triliun ini diharapkan mendorong kepala daerah bersaing sehat. Dalam rubrik opini, pengamat menilai wacana ambang batas parlemen dari 4% ke 5–7% perlu ditimbang matang.”</p></blockquote><p>Manakah pernyataan berikut yang merupakan ciri kalimat FAKTA dalam teks rekon?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Memakai kata sifat emosional seperti “parah banget” dan “sangat keren”."
+        },
+        {
+          "id": "B",
+          "text": "Selalu dibuka dengan kata dugaan “jangan-jangan” atau “pasti pelakunya”."
+        },
+        {
+          "id": "C",
+          "text": "Mengutamakan judul huruf kapital bernada clickbait agar cepat viral."
+        },
+        {
+          "id": "D",
+          "text": "Tidak perlu mencantumkan waktu, tempat, maupun saksi yang jelas."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Sekilas Kata Serapan Baku</strong></p><p>Bahasa Indonesia juga menyerap kata dari bahasa asing untuk memperkaya kosakata sehari-hari, seperti plaza dan radio (diambil utuh/adopsi), kantor dan apotek (disesuaikan ejaannya/adaptasi), serta daring dan warganet (padanan kreasi).</p></blockquote><p>Dari pasangan kata berikut, manakah bentuk ejaan yang SUDAH BAKU sesuai KBBI?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "apotik, resiko, dan aktifitas."
+        },
+        {
+          "id": "B",
+          "text": "aktivitas, apotek, dan analisis."
+        },
+        {
+          "id": "C",
+          "text": "kwalitas, resiko, dan ijin."
+        },
+        {
+          "id": "D",
+          "text": "aktifitas, apotik, dan analisa."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Sekilas Kata Serapan Baku</strong></p><p>Bahasa Indonesia juga menyerap kata dari bahasa asing untuk memperkaya kosakata sehari-hari, seperti plaza dan radio (diambil utuh/adopsi), kantor dan apotek (disesuaikan ejaannya/adaptasi), serta daring dan warganet (padanan kreasi).</p></blockquote><p>Padanan bahasa Indonesia yang baku untuk kata ‘download’ dan ‘online’ adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "mengunggah dan luring."
+        },
+        {
+          "id": "B",
+          "text": "plaza dan radio."
+        },
+        {
+          "id": "C",
+          "text": "warganet dan berkas."
+        },
+        {
+          "id": "D",
+          "text": "mengunduh dan daring."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Pada kalimat “Buku adalah jendela dunia”, majas yang digunakan adalah metafora."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "“Silakan singgah ke gubuk kami yang sempit ini” termasuk majas litotes."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Kata pembanding seperti, bagai, laksana, dan bak merupakan penanda majas personifikasi."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Seharusnya penanda majas simile.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Seharusnya penanda majas simile."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "“Dina menulis menggunakan tangan kanannya” bermakna konotatif (orang kepercayaan)."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Bermakna denotatif (anggota tubuh sebelah kanan).",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Bermakna denotatif (anggota tubuh sebelah kanan)."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Tiga struktur baku teks rekon secara berurutan adalah Orientasi, Urutan Peristiwa, dan Reorientasi."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Kata Awalnya, Kemudian, Setelah itu, dan Akhirnya termasuk konjungsi temporal dalam teks rekon."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "“Pasti pelakunya penjual es yang lupa mencuci gelas” termasuk kalimat fakta."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Termasuk asumsi (tuduhan sementara tanpa bukti).",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Termasuk asumsi (tuduhan sementara tanpa bukti)."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "“Demi subuh apabila fajarnya mulai bernapas” menggunakan majas personifikasi."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Pada kalimat “Menurut saya kantin sekolah terlalu sempit”, pernyataan tersebut tergolong fakta terukur."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Termasuk opini (penilaian pribadi/subjektif).",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Termasuk opini (penilaian pribadi/subjektif)."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Penulisan kata aktifitas, apotik, analisa, dan resiko sudah baku sesuai KBBI."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Seharusnya: aktivitas, apotek, analisis, dan risiko.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Seharusnya: aktivitas, apotek, analisis, dan risiko."
+    },
+    {
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 1: Metafora dan Simile dari Satu Gagasan</strong></p><p>Pilih satu kata: waktu, ilmu, atau kesabaran. Buatlah 2 kalimat terpisah—satu bermajas metafora dan satu bermajas simile—lalu tulis 1 kalimat singkat perbedaan keduanya.</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "statements": [],
+      "rubric": "Ketepatan metafora (35) • Ketepatan simile (35) • Penjelasan perbedaan jelas (30).",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [],
+      "correctMap": {},
+      "sampleAnswer": "Metafora: “Waktu adalah pedang yang tajam.” Simile: “Waktu melesat cepat bagai anak panah.” Bedanya, metafora membandingkan langsung tanpa kata penghubung, sedangkan simile memakai kata pembanding.",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 2: Mengubah Catatan Datar Menjadi Bermajas</strong></p><p>Ubah kalimat datar berikut menjadi 2–3 kalimat yang lebih hidup memakai minimal 2 majas perbandingan berbeda (misalnya personifikasi, hiperbola, atau litotes) dan tandai jenisnya di dalam kurung: “Sore itu hujan turun deras. Kami berteduh di rumah paman yang luas.”</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "statements": [],
+      "rubric": "Alur tetap nyambung (25) • Min. 2 majas berbeda & tepat (55) • Diksi & ejaan rapi (20).",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [],
+      "correctMap": {},
+      "sampleAnswer": "Sore itu, langit menumpahkan air matanya tanpa henti [Personifikasi]. Paman menyambut kami dengan hangat sambil mempersilakan masuk ke gubuknya yang sederhana [Litotes].",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 3: Menulis Kembali Secara Objektif (Teks Rekon)</strong></p><p>Ubah kalimat emosional ini menjadi 3 kalimat teks rekon faktual yang tenang, kronologis, dan bebas opini maupun asumsi: “Rapat OSIS kacau balau karena panitia jelas sengaja menunda jadwal!”</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "statements": [],
+      "rubric": "Bebas opini & asumsi (40) • Kronologis + konjungsi temporal (35) • Diksi netral & rapi (25).",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [],
+      "correctMap": {},
+      "sampleAnswer": "Awalnya, rapat OSIS dijadwalkan dimulai pukul 13.00 WIB. Kemudian, panitia mengumumkan penundaan selama 30 menit karena menunggu kelengkapan materi. Akhirnya, rapat dimulai pukul 13.30 WIB dengan tertib.",
+      "reasonSampleAnswer": ""
+    }
+  ]
+}

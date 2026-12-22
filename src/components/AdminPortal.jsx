@@ -53,6 +53,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
   const [newClassCode, setNewClassCode] = useState('');
   const [newClassDesc, setNewClassDesc] = useState('');
   const [selectedClassId, setSelectedClassId] = useState('');
+  const [studentClassFilter, setStudentClassFilter] = useState('all');
   const [studentSearch, setStudentSearch] = useState('');
   const [newStuName, setNewStuName] = useState('');
   const [newStuEmail, setNewStuEmail] = useState('');
@@ -71,6 +72,9 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
   const [editingQuestionNumber, setEditingQuestionNumber] = useState(null);
   const [questionSearch, setQuestionSearch] = useState('');
   const [questionTypeFilter, setQuestionTypeFilter] = useState('all');
+  const [weightEditMode, setWeightEditMode] = useState(false);
+  const [weightDrafts, setWeightDrafts] = useState({});
+  const [savingWeights, setSavingWeights] = useState(false);
   const [showPdfModal, setShowPdfModal] = useState(false);
 
   // Monitoring & Grades
@@ -320,14 +324,14 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
     }
   };
 
-  // Attempt Detail & Essay Grading
+  // Attempt Detail & Essay / Benar-Salah Reason Grading
   const openAttemptDetail = async (attemptId) => {
     try {
       const data = await apiFetch(`/api/admin/attempts/${attemptId}`);
       setDetailAttempt(data);
       const initInputs = {};
       (data.questions || [])
-        .filter((q) => q.type === 'esai')
+        .filter((q) => q.type === 'esai' || (q.type === 'benar_salah' && Number(q.reasonPoints) > 0))
         .forEach((q) => {
           const g = data.attempt.essayGrades?.[q.id];
           initInputs[q.id] = {
@@ -350,7 +354,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
         body: { questionId, score: Number(inp?.score ?? 0), feedback: inp?.feedback || '' },
       });
       setDetailAttempt({ ...detailAttempt, attempt: res.attempt });
-      notify('Nilai esai disimpan & nilai akhir diperbarui.');
+      notify('Nilai disimpan & nilai akhir diperbarui.');
       loadGrades();
       loadCoreData();
     } catch (err) {
@@ -359,7 +363,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
   };
 
   const handleBatchGradeEssays = async () => {
-    if (!window.confirm('Nilai seluruh jawaban esai yang belum dinilai sesuai filter saat ini?')) return;
+    if (!window.confirm('Nilai seluruh jawaban esai & alasan Benar/Salah yang belum dinilai sesuai filter saat ini?')) return;
     setGradingBatch(true);
     try {
       const key = sessionStorage.getItem('myexam_gemini_key') || '';
@@ -369,7 +373,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
         headers,
         body: { classId: gradeClassFilter, examId: gradeExamFilter },
       });
-      notify(`Selesai: ${res.gradedCount} esai dinilai, ${res.skippedCount} dilewati.`);
+      notify(`Selesai: ${res.gradedCount} jawaban dinilai, ${res.skippedCount} dilewati.`);
       loadGrades();
       loadCoreData();
     } catch (err) {
@@ -396,16 +400,211 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
     [exams, selectedExamId]
   );
 
+  const classById = useMemo(() => {
+    const map = new Map();
+    classes.forEach((c) => map.set(c.id, c));
+    return map;
+  }, [classes]);
+
+  const getClassBadgeClass = (cls) => {
+    const key = `${cls?.code || ''} ${cls?.name || ''}`.toUpperCase();
+    if (key.includes('7')) return 'bg-sky-50 text-sky-800 border-sky-200';
+    if (key.includes('8')) return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    if (key.includes('9')) return 'bg-amber-50 text-amber-900 border-amber-200';
+    return 'bg-rose-50 text-[#9F2D3A] border-rose-200';
+  };
+
+  const examTotalPoints = useMemo(() => {
+    return (
+      Math.round(
+        examQuestions.reduce(
+          (sum, q) =>
+            sum +
+            (Number(q.points) || 0) +
+            (q.type === 'benar_salah' && Number(q.reasonPoints) > 0 ? Number(q.reasonPoints) : 0),
+          0
+        ) * 100
+      ) / 100
+    );
+  }, [examQuestions]);
+
+  const weightDraftTotal = useMemo(() => {
+    return (
+      Math.round(
+        examQuestions.reduce((sum, q) => {
+          const d = weightDrafts[q.id];
+          const pts = d ? Number(d.points) || 0 : Number(q.points) || 0;
+          const rPts =
+            q.type === 'benar_salah'
+              ? d
+                ? Number(d.reasonPoints) || 0
+                : Number(q.reasonPoints) || 0
+              : 0;
+          return sum + pts + rPts;
+        }, 0) * 100
+      ) / 100
+    );
+  }, [examQuestions, weightDrafts]);
+
+  const openWeightEditor = () => {
+    const init = {};
+    examQuestions.forEach((q) => {
+      init[q.id] = {
+        points: Number(q.points || 0),
+        reasonPoints: q.type === 'benar_salah' ? Number(q.reasonPoints || 0) : 0,
+      };
+    });
+    setWeightDrafts(init);
+    setWeightEditMode(true);
+  };
+
+  const autoBalanceExamWeightsTo100 = () => {
+    if (examQuestions.length === 0) return;
+    const next = {};
+    const pgIds = [];
+    const bsIds = [];
+    const esaiIds = [];
+    examQuestions.forEach((q) => {
+      next[q.id] = {
+        points: Number(q.points || 1),
+        reasonPoints: q.type === 'benar_salah' ? Number(q.reasonPoints ?? 0) : 0,
+      };
+      if (q.type === 'pg_kompleks') pgIds.push(q.id);
+      else if (q.type === 'benar_salah') bsIds.push(q.id);
+      else if (q.type === 'esai') esaiIds.push(q.id);
+    });
+    if (pgIds.length === 20 && bsIds.length === 10 && esaiIds.length === 3) {
+      pgIds.forEach((id) => (next[id].points = 2));
+      bsIds.forEach((id) => {
+        next[id].points = 1;
+        next[id].reasonPoints = 2;
+      });
+      esaiIds.forEach((id) => (next[id].points = 10));
+      setWeightDrafts(next);
+      return;
+    }
+    const slots = [];
+    let fixed = 0;
+    const fixBsOne = bsIds.length > 0 && bsIds.length <= 40;
+    bsIds.forEach((id) => {
+      const hasReason = (weightDrafts[id]?.reasonPoints ?? next[id].reasonPoints) > 0;
+      if (fixBsOne) {
+        next[id].points = 1;
+        fixed += 1;
+      } else {
+        slots.push({ id, field: 'points', w: 1 });
+      }
+      if (hasReason) slots.push({ id, field: 'reasonPoints', w: 2 });
+      else next[id].reasonPoints = 0;
+    });
+    pgIds.forEach((id) => slots.push({ id, field: 'points', w: 2 }));
+    esaiIds.forEach((id) => slots.push({ id, field: 'points', w: 8 }));
+    const rem = Math.round((100 - fixed) * 100) / 100;
+    const totalW = slots.reduce((s, x) => s + x.w, 0);
+    let running = fixed;
+    if (totalW > 0 && rem > 0) {
+      slots.forEach((sl) => {
+        const val = Math.max(0.5, Math.round(((sl.w / totalW) * rem) * 2) / 2);
+        next[sl.id][sl.field] = val;
+        running = Math.round((running + val) * 100) / 100;
+      });
+      let diff = Math.round((100 - running) * 100) / 100;
+      const order = [
+        ...esaiIds.map((id) => ({ id, field: 'points' })),
+        ...pgIds.map((id) => ({ id, field: 'points' })),
+        ...bsIds.filter((id) => next[id].reasonPoints > 0).map((id) => ({ id, field: 'reasonPoints' })),
+      ];
+      let guard = 0;
+      while (Math.abs(diff) >= 0.01 && order.length > 0 && guard < 400) {
+        guard++;
+        const step = diff > 0 ? Math.min(0.5, diff) : -Math.min(0.5, Math.abs(diff));
+        let changed = false;
+        for (const item of order) {
+          if (Math.abs(diff) < 0.01) break;
+          const v = Math.round((Number(next[item.id][item.field] || 0) + step) * 100) / 100;
+          if (v >= 0.5) {
+            next[item.id][item.field] = v;
+            diff = Math.round((diff - step) * 100) / 100;
+            changed = true;
+          }
+        }
+        if (!changed) break;
+      }
+    }
+    setWeightDrafts(next);
+  };
+
+  const handleSaveWeights = async () => {
+    if (!selectedExamId) return;
+    if (Math.abs(weightDraftTotal - 100) >= 0.01) {
+      notify(`Total bobot poin saat ini ${weightDraftTotal}. Wajib tepat 100 poin agar dapat disimpan.`);
+      return;
+    }
+    setSavingWeights(true);
+    try {
+      const weights = examQuestions.map((q) => ({
+        id: q.id,
+        points: Number(weightDrafts[q.id]?.points ?? q.points),
+        reasonPoints: q.type === 'benar_salah' ? Number(weightDrafts[q.id]?.reasonPoints ?? q.reasonPoints ?? 0) : 0,
+      }));
+      const res = await apiFetch(`/api/admin/exams/${selectedExamId}/questions/weights`, {
+        method: 'PUT',
+        body: { weights },
+      });
+      setWeightEditMode(false);
+      await loadQuestions(selectedExamId);
+      await loadCoreData();
+      if (res?.recalculatedAttempts > 0) {
+        loadGrades();
+        notify(`Bobot 100 poin disimpan & ${res.recalculatedAttempts} nilai siswa dihitung ulang.`);
+      } else {
+        notify('Bobot poin (total 100) berhasil disimpan!');
+      }
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      setSavingWeights(false);
+    }
+  };
+
   const filteredStudents = useMemo(() => {
     const q = studentSearch.trim().toLowerCase();
-    if (!q) return students;
-    return students.filter(
-      (s) =>
+    return students.filter((s) => {
+      if (studentClassFilter === 'unassigned') {
+        if (s.role === 'admin' || (s.classIds || []).length > 0) return false;
+      } else if (studentClassFilter !== 'all') {
+        if (!(s.classIds || []).includes(studentClassFilter)) return false;
+      }
+      if (!q) return true;
+      const clsNames = (s.classIds || [])
+        .map((cid) => `${classById.get(cid)?.name || ''} ${classById.get(cid)?.code || ''}`)
+        .join(' ')
+        .toLowerCase();
+      return (
         String(s.displayName || '').toLowerCase().includes(q) ||
         String(s.email || '').toLowerCase().includes(q) ||
-        String(s.nis || '').toLowerCase().includes(q)
-    );
-  }, [students, studentSearch]);
+        String(s.nis || '').toLowerCase().includes(q) ||
+        clsNames.includes(q)
+      );
+    });
+  }, [students, studentSearch, studentClassFilter, classById]);
+
+  const gradeSummary = useMemo(() => {
+    const submitted = gradeRows.filter((r) => r.status === 'submitted');
+    const scores = submitted.map((r) => Number(r.finalScore ?? 0));
+    const avg = scores.length > 0 ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100) / 100 : 0;
+    const max = scores.length > 0 ? Math.max(...scores) : 0;
+    const min = scores.length > 0 ? Math.min(...scores) : 0;
+    const pendingManual = submitted.filter((r) => !r.essayGraded).length;
+    return {
+      total: gradeRows.length,
+      submittedCount: submitted.length,
+      avg,
+      max,
+      min,
+      pendingManual,
+    };
+  }, [gradeRows]);
 
   const navItems = [
     { id: 'overview', label: 'Ringkasan', icon: LayoutDashboard },
@@ -732,49 +931,138 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                       </div>
                     </form>
 
-                    {/* Student Roster Table */}
+                    {/* Student Roster Table with Class Filter Pills */}
                     <div className="pt-3 border-t border-stone-100 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setStudentClassFilter('all')}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                            studentClassFilter === 'all'
+                              ? 'bg-[#9F2D3A] text-white border-[#9F2D3A] shadow-xs'
+                              : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
+                          }`}
+                        >
+                          Semua ({students.length})
+                        </button>
+                        {classes.map((c) => {
+                          const count = students.filter((s) => (s.classIds || []).includes(c.id)).length;
+                          const active = studentClassFilter === c.id;
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() => {
+                                setStudentClassFilter(c.id);
+                                setSelectedClassId(c.id);
+                              }}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer inline-flex items-center gap-1.5 ${
+                                active
+                                  ? 'bg-[#9F2D3A] text-white border-[#9F2D3A] shadow-xs'
+                                  : `${getClassBadgeClass(c)} hover:opacity-90`
+                              }`}
+                            >
+                              <span>{c.name}</span>
+                              <span className="font-mono text-[10px] opacity-80">({c.code})</span>
+                              <span
+                                className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                                  active ? 'bg-white/20 text-white' : 'bg-white/80 text-slate-800'
+                                }`}
+                              >
+                                {count}
+                              </span>
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          onClick={() => setStudentClassFilter('unassigned')}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                            studentClassFilter === 'unassigned'
+                              ? 'bg-slate-800 text-white border-slate-800'
+                              : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200'
+                          }`}
+                        >
+                          Belum Masuk Kelas (
+                          {students.filter((s) => s.role !== 'admin' && !(s.classIds || []).length).length})
+                        </button>
+                      </div>
+
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <input
                           type="search"
                           value={studentSearch}
                           onChange={(e) => setStudentSearch(e.target.value)}
-                          placeholder="Cari nama, email, atau NIS siswa..."
-                          className="w-full sm:w-72 rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
+                          placeholder="Cari nama, email, NIS, atau kelas siswa..."
+                          className="w-full sm:w-80 rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
                         />
                         <span className="text-xs text-slate-500">
-                          Total {filteredStudents.length} pengguna · Klik tombol untuk tambah/keluarkan dari kelas terpilih
+                          Menampilkan <strong>{filteredStudents.length}</strong> pengguna
+                          {selectedClassId && classById.get(selectedClassId)
+                            ? ` · Kelas aktif untuk tambah/keluarkan: ${classById.get(selectedClassId).name}`
+                            : ''}
                         </span>
                       </div>
 
                       <div className="overflow-x-auto border border-stone-200 rounded-xl">
-                        <table className="w-full text-sm text-left">
+                        <table className="w-full min-w-[740px] text-sm text-left">
                           <thead className="bg-stone-50 text-xs uppercase text-slate-500 border-b border-stone-200">
                             <tr>
                               <th className="px-4 py-2.5">Nama</th>
+                              <th className="px-4 py-2.5">Kelas</th>
                               <th className="px-4 py-2.5">Email</th>
                               <th className="px-4 py-2.5">NIS</th>
                               <th className="px-4 py-2.5">Status</th>
-                              <th className="px-4 py-2.5 text-right">Keanggotaan Kelas Terpilih</th>
+                              <th className="px-4 py-2.5 text-right">
+                                {selectedClassId && classById.get(selectedClassId)
+                                  ? `Aksi (${classById.get(selectedClassId).name})`
+                                  : 'Keanggotaan'}
+                              </th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-stone-100">
                             {filteredStudents.length === 0 ? (
                               <tr>
-                                <td colSpan={5} className="px-4 py-8 text-center text-slate-500 text-xs">
-                                  Belum ada siswa terdaftar. Tambahkan manual, impor CSV, atau bagikan Kode Kelas.
+                                <td colSpan={6} className="px-4 py-8 text-center text-slate-500 text-xs">
+                                  Tidak ada siswa pada filter kelas ini.
                                 </td>
                               </tr>
                             ) : (
                               filteredStudents.map((s) => {
                                 const inClass = selectedClassId && (s.classIds || []).includes(selectedClassId);
+                                const memberClasses = (s.classIds || [])
+                                  .map((cid) => classById.get(cid))
+                                  .filter(Boolean);
                                 return (
-                                  <tr key={s.email} className="hover:bg-stone-50/70">
+                                  <tr key={s.email} className="hover:bg-stone-50/70 align-middle">
                                     <td className="px-4 py-2.5 font-semibold text-slate-900">
-                                      {s.displayName}
+                                      {s.displayName || '(Belum isi nama)'}
                                       {s.role === 'admin' && (
                                         <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">
                                           ADMIN
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td className="px-4 py-2.5">
+                                      {s.role === 'admin' ? (
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold whitespace-nowrap">
+                                          Semua Kelas
+                                        </span>
+                                      ) : memberClasses.length > 0 ? (
+                                        <div className="flex flex-wrap gap-1">
+                                          {memberClasses.map((cls) => (
+                                            <span
+                                              key={cls.id}
+                                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold whitespace-nowrap ${getClassBadgeClass(cls)}`}
+                                            >
+                                              {cls.name}
+                                              <span className="font-mono text-[10px] opacity-75">· {cls.code}</span>
+                                            </span>
+                                          ))}
+                                        </div>
+                                      ) : (
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-500 border border-stone-200 text-[11px] font-medium whitespace-nowrap">
+                                          Belum masuk kelas
                                         </span>
                                       )}
                                     </td>
@@ -782,7 +1070,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                     <td className="px-4 py-2.5 text-slate-600 text-xs">{s.nis || '-'}</td>
                                     <td className="px-4 py-2.5">
                                       <span
-                                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${
                                           s.signedIn
                                             ? 'bg-emerald-50 text-emerald-700'
                                             : 'bg-stone-100 text-stone-600'
@@ -791,7 +1079,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                         {s.signedIn ? 'Aktif' : 'Pra-daftar'}
                                       </span>
                                     </td>
-                                    <td className="px-4 py-2.5 text-right">
+                                    <td className="px-4 py-2.5 text-right whitespace-nowrap">
                                       {selectedClassId && s.role !== 'admin' ? (
                                         <button
                                           onClick={() => toggleClassMembership(s.email, inClass)}
@@ -981,10 +1269,21 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                             Bank Soal: {selectedExamObj.title}
                           </h3>
                           <p className="text-xs text-slate-500">
-                            {examQuestions.length} soal · Mendukung Pilihan Ganda Kompleks, Benar/Salah, dan Esai.
+                            {examQuestions.length} soal · Total Bobot:{' '}
+                            <strong className={Math.abs(examTotalPoints - 100) < 0.01 ? 'text-emerald-700' : 'text-rose-700'}>
+                              {examTotalPoints} / 100 poin
+                            </strong>
                           </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
+                          {examQuestions.length > 0 && !weightEditMode && (
+                            <button
+                              onClick={openWeightEditor}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-slate-800 text-xs font-bold cursor-pointer"
+                            >
+                              Atur Bobot Poin
+                            </button>
+                          )}
                           <button
                             onClick={() => setShowPdfModal(true)}
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
@@ -1006,9 +1305,59 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                         </div>
                       </div>
 
+                      {/* 100-Point Validator Banner / Batch Weight Editor */}
+                      {examQuestions.length > 0 && (
+                        <div
+                          className={`rounded-xl border p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs ${
+                            (weightEditMode ? Math.abs(weightDraftTotal - 100) < 0.01 : Math.abs(examTotalPoints - 100) < 0.01)
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                              : 'bg-rose-50 border-rose-300 text-rose-800'
+                          }`}
+                        >
+                          <div>
+                            <span className="font-bold">
+                              {weightEditMode
+                                ? `Mode Atur Bobot Poin · Total: ${weightDraftTotal} / 100 poin`
+                                : `Status Bobot Ujian: ${examTotalPoints} / 100 poin`}
+                            </span>
+                            <p className="text-[11px] mt-0.5">
+                              {(weightEditMode ? Math.abs(weightDraftTotal - 100) < 0.01 : Math.abs(examTotalPoints - 100) < 0.01)
+                                ? 'Total poin sudah tepat 100. Guru dapat memeriksa atau mengubah bobot per soal kapan saja.'
+                                : 'Total poin wajib tepat 100 agar bobot dapat disimpan dan ujian dapat dipublikasikan.'}
+                            </p>
+                          </div>
+                          {weightEditMode && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={autoBalanceExamWeightsTo100}
+                                className="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-semibold cursor-pointer"
+                              >
+                                Auto-Atur ke 100
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setWeightEditMode(false)}
+                                className="px-3 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-slate-700 border border-stone-300 font-semibold cursor-pointer"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleSaveWeights}
+                                disabled={savingWeights || Math.abs(weightDraftTotal - 100) >= 0.01}
+                                className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {savingWeights ? 'Menyimpan...' : 'Simpan Bobot (100 Poin)'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {examLocked && (
                         <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 leading-relaxed">
-                          Ujian ini sudah memiliki jawaban siswa. Anda tetap dapat mengklik <strong>Edit Soal</strong> untuk memperbaiki teks, opsi, kunci jawaban, rubrik, atau bobot poin (nilai siswa yang sudah submit akan dihitung ulang otomatis). Penghapusan soal dinonaktifkan demi integritas data.
+                          Ujian ini sudah memiliki jawaban siswa. Anda tetap dapat mengklik <strong>Edit Soal</strong> atau <strong>Atur Bobot Poin</strong> untuk memperbaiki teks, opsi, kunci jawaban, rubrik, atau bobot poin (nilai siswa yang sudah submit akan dihitung ulang otomatis). Penghapusan soal dinonaktifkan demi integritas data.
                         </div>
                       )}
 
@@ -1069,7 +1418,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                             .map(({ q, number }) => (
                               <div key={q.id} className="rounded-xl border border-stone-200 p-4 space-y-2 bg-stone-50/40">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <div className="flex items-center gap-2">
+                                  <div className="flex flex-wrap items-center gap-2">
                                     <span className="w-7 h-7 rounded-lg bg-[#9F2D3A] text-white text-xs font-bold flex items-center justify-center">
                                       {number}
                                     </span>
@@ -1080,7 +1429,58 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                         ? 'Benar / Salah'
                                         : 'Esai'}
                                     </span>
-                                    <span className="text-xs font-semibold text-emerald-700">{q.points} poin</span>
+                                    {weightEditMode ? (
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <label className="text-xs font-semibold text-slate-700 inline-flex items-center gap-1">
+                                          {q.type === 'benar_salah' ? 'B/S:' : 'Poin:'}
+                                          <input
+                                            type="number"
+                                            min={0.5}
+                                            max={100}
+                                            step="any"
+                                            value={weightDrafts[q.id]?.points ?? q.points}
+                                            onChange={(e) =>
+                                              setWeightDrafts((prev) => ({
+                                                ...prev,
+                                                [q.id]: {
+                                                  ...(prev[q.id] || { points: q.points, reasonPoints: q.reasonPoints || 0 }),
+                                                  points: Number(e.target.value),
+                                                },
+                                              }))
+                                            }
+                                            className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-0.5 text-xs font-bold"
+                                          />
+                                        </label>
+                                        {q.type === 'benar_salah' && (
+                                          <label className="text-xs font-semibold text-amber-800 inline-flex items-center gap-1">
+                                            Alasan:
+                                            <input
+                                              type="number"
+                                              min={0}
+                                              max={100}
+                                              step="any"
+                                              value={weightDrafts[q.id]?.reasonPoints ?? q.reasonPoints ?? 0}
+                                              onChange={(e) =>
+                                                setWeightDrafts((prev) => ({
+                                                  ...prev,
+                                                  [q.id]: {
+                                                    ...(prev[q.id] || { points: q.points, reasonPoints: q.reasonPoints || 0 }),
+                                                    reasonPoints: Number(e.target.value),
+                                                  },
+                                                }))
+                                              }
+                                              className="w-16 rounded-lg border border-amber-300 bg-white px-2 py-0.5 text-xs font-bold text-slate-900"
+                                            />
+                                          </label>
+                                        )}
+                                      </div>
+                                    ) : (
+                                      <span className="text-xs font-semibold text-emerald-700">
+                                        {q.type === 'benar_salah' && Number(q.reasonPoints) > 0
+                                          ? `${q.points} poin B/S + ${q.reasonPoints} poin Alasan`
+                                          : `${q.points} poin`}
+                                      </span>
+                                    )}
                                   </div>
 
                                   <div className="flex items-center gap-2">
@@ -1143,7 +1543,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                 )}
 
                                 {q.type === 'benar_salah' && (
-                                  <div className="space-y-1 pt-1">
+                                  <div className="space-y-1.5 pt-1">
                                     {(q.statements || []).map((st, sIdx) => (
                                       <div
                                         key={st.id}
@@ -1163,6 +1563,12 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                         </span>
                                       </div>
                                     ))}
+                                    {(q.requireReason || Number(q.reasonPoints) > 0) && (
+                                      <p className="text-xs text-amber-900 bg-amber-50/70 border border-amber-200 rounded-lg px-3 py-2">
+                                        <strong>Alasan ({q.reasonPoints || 0} poin · Dinilai Guru):</strong>{' '}
+                                        {q.reasonRubric || q.reasonSampleAnswer || 'Siswa menuliskan alasan mengapa Benar atau Salah.'}
+                                      </p>
+                                    )}
                                   </div>
                                 )}
 
@@ -1302,14 +1708,16 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                 </div>
               )}
 
-              {/* ==================== TAB 5: GRADES & ESSAY GRADING ==================== */}
+              {/* ==================== TAB 5: GRADES & ESSAY GRADING (REKAP PER KELAS) ==================== */}
               {tab === 'grades' && (
                 <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-xs space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h2 className="font-display font-bold text-lg text-slate-900">Rekap Nilai & Koreksi Esai</h2>
+                      <h2 className="font-display font-bold text-lg text-slate-900">
+                        Rekap Nilai Per Kelas & Koreksi Esai / Alasan
+                      </h2>
                       <p className="text-xs text-slate-500">
-                        PG Kompleks & Benar/Salah dinilai otomatis. Koreksi esai secara manual atau massal di server.
+                        Pilih kelas untuk melihat rekapan nilai per kelas, unduh PDF/CSV per kelas, dan koreksi esai maupun alasan Benar/Salah.
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -1319,39 +1727,109 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                       >
                         {gradingBatch ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                        Nilai Semua Esai Otomatis
+                        Nilai Semua Otomatis
                       </button>
                       <button
-                        onClick={() =>
+                        onClick={() => {
+                          const clsSlug =
+                            gradeClassFilter === 'all'
+                              ? 'semua-kelas'
+                              : (classById.get(gradeClassFilter)?.code || gradeClassFilter).toLowerCase();
                           apiDownload(
                             `/api/admin/reports/pdf?classId=${gradeClassFilter}&examId=${gradeExamFilter}`,
-                            'laporan-nilai-myexam.pdf'
-                          ).catch((err) => notify(err.message))
-                        }
+                            `rekap-nilai-${clsSlug}-myexam.pdf`
+                          ).catch((err) => notify(err.message));
+                        }}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white text-xs font-bold cursor-pointer"
                       >
                         <FileText className="w-4 h-4" />
-                        Laporan PDF
+                        Unduh Rekap PDF
                       </button>
                       <button
-                        onClick={() =>
+                        onClick={() => {
+                          const clsSlug =
+                            gradeClassFilter === 'all'
+                              ? 'semua-kelas'
+                              : (classById.get(gradeClassFilter)?.code || gradeClassFilter).toLowerCase();
                           apiDownload(
                             `/api/admin/reports/csv?classId=${gradeClassFilter}&examId=${gradeExamFilter}`,
-                            'laporan-nilai-myexam.csv'
-                          ).catch((err) => notify(err.message))
-                        }
+                            `rekap-nilai-${clsSlug}-myexam.csv`
+                          ).catch((err) => notify(err.message));
+                        }}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 text-slate-700 text-xs font-bold hover:bg-stone-50 cursor-pointer"
                       >
                         <FileSpreadsheet className="w-4 h-4" />
-                        Ekspor CSV
+                        Unduh Rekap CSV
                       </button>
                     </div>
                   </div>
 
-                  {/* Filters */}
+                  {/* Quick Per-Class Recap Pills */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setGradeClassFilter('all')}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                        gradeClassFilter === 'all'
+                          ? 'bg-[#9F2D3A] text-white border-[#9F2D3A] shadow-xs'
+                          : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
+                      }`}
+                    >
+                      Semua Kelas
+                    </button>
+                    {classes.map((c) => {
+                      const active = gradeClassFilter === c.id;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setGradeClassFilter(c.id)}
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer inline-flex items-center gap-1.5 ${
+                            active
+                              ? 'bg-[#9F2D3A] text-white border-[#9F2D3A] shadow-xs'
+                              : `${getClassBadgeClass(c)} hover:opacity-90`
+                          }`}
+                        >
+                          <span>{c.name}</span>
+                          <span className="font-mono text-[10px] opacity-80">({c.code})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Per-Class Summary Stats */}
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    <div className="rounded-xl bg-stone-50 border border-stone-200 p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">Peserta Submit</div>
+                      <div className="font-display font-bold text-lg text-slate-900">
+                        {gradeSummary.submittedCount}{' '}
+                        <span className="text-xs font-normal text-slate-500">/ {gradeSummary.total}</span>
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-rose-50/70 border border-rose-200 p-3">
+                      <div className="text-[11px] font-semibold text-[#9F2D3A]">Rata-rata Nilai</div>
+                      <div className="font-display font-bold text-lg text-[#9F2D3A]">{gradeSummary.avg}</div>
+                    </div>
+                    <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3">
+                      <div className="text-[11px] font-semibold text-emerald-700">Tertinggi</div>
+                      <div className="font-display font-bold text-lg text-emerald-800">{gradeSummary.max}</div>
+                    </div>
+                    <div className="rounded-xl bg-stone-50 border border-stone-200 p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">Terendah</div>
+                      <div className="font-display font-bold text-lg text-slate-800">{gradeSummary.min}</div>
+                    </div>
+                    <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 col-span-2 sm:col-span-1">
+                      <div className="text-[11px] font-semibold text-amber-800">Perlu Koreksi</div>
+                      <div className="font-display font-bold text-lg text-amber-900">
+                        {gradeSummary.pendingManual}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Exam Filter */}
                   <div className="grid sm:grid-cols-2 gap-3 pb-3 border-b border-stone-100">
                     <div>
-                      <label className="text-xs font-semibold text-slate-600 block mb-1">Filter Kelas</label>
+                      <label className="text-xs font-semibold text-slate-600 block mb-1">Kelas Aktif</label>
                       <select
                         value={gradeClassFilter}
                         onChange={(e) => setGradeClassFilter(e.target.value)}
@@ -1360,7 +1838,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                         <option value="all">Semua Kelas</option>
                         {classes.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.name}
+                            {c.name} ({c.code})
                           </option>
                         ))}
                       </select>
@@ -1488,6 +1966,19 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
           initialQuestion={editingQuestion}
           questionNumber={editingQuestionNumber}
           examHasAttempts={examLocked}
+          otherQuestionsTotalPoints={
+            Math.round(
+              examQuestions
+                .filter((q) => q.id !== editingQuestion?.id)
+                .reduce(
+                  (sum, q) =>
+                    sum +
+                    (Number(q.points) || 0) +
+                    (q.type === 'benar_salah' && Number(q.reasonPoints) > 0 ? Number(q.reasonPoints) : 0),
+                  0
+                ) * 100
+            ) / 100
+          }
           onSaved={(res) => {
             const wasEdit = Boolean(editingQuestion?.id);
             setShowQuestionModal(false);
@@ -1604,7 +2095,9 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                         Soal #{idx + 1} · {q.type === 'pg_kompleks' ? 'PG Kompleks' : q.type === 'benar_salah' ? 'Benar/Salah' : 'Esai'}
                       </span>
                       <span className="font-bold text-emerald-700">
-                        Skor: {bd?.earned ?? 0} / {q.points}
+                        {q.type === 'benar_salah' && Number(q.reasonPoints) > 0
+                          ? `B/S: ${bd?.earned ?? 0}/${q.points} · Alasan: ${bd?.reasonScore ?? 0}/${q.reasonPoints}`
+                          : `Skor: ${bd?.earned ?? 0} / ${q.points}`}
                       </span>
                     </div>
                     <div className="myexam-content text-sm text-slate-800" dangerouslySetInnerHTML={{ __html: q.promptHtml }} />
@@ -1631,22 +2124,82 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                     )}
 
                     {q.type === 'benar_salah' && (
-                      <div className="space-y-1 text-xs">
-                        {(q.statements || []).map((st) => (
-                          <div key={st.id} className="flex justify-between bg-stone-50 px-3 py-1.5 rounded-lg">
-                            <span>{st.text}</span>
-                            <span>
-                              Siswa:{' '}
-                              <strong>
-                                {typeof ans?.[st.id] === 'boolean' ? (ans[st.id] ? 'Benar' : 'Salah') : '-'}
-                              </strong>{' '}
-                              · Kunci:{' '}
-                              <strong className="text-emerald-700">
-                                {q.correctMap?.[st.id] ? 'Benar' : 'Salah'}
-                              </strong>
-                            </span>
+                      <div className="space-y-2.5 text-xs">
+                        <div className="space-y-1">
+                          {(q.statements || []).map((st) => (
+                            <div key={st.id} className="flex flex-wrap justify-between gap-2 bg-stone-50 px-3 py-1.5 rounded-lg">
+                              <span>{st.text}</span>
+                              <span className="shrink-0">
+                                Siswa:{' '}
+                                <strong>
+                                  {typeof ans?.[st.id] === 'boolean' ? (ans[st.id] ? 'Benar' : 'Salah') : '-'}
+                                </strong>{' '}
+                                · Kunci:{' '}
+                                <strong className="text-emerald-700">
+                                  {q.correctMap?.[st.id] ? 'Benar' : 'Salah'}
+                                </strong>
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+
+                        {Number(q.reasonPoints) > 0 && (
+                          <div className="space-y-2 bg-amber-50/50 border border-amber-200/80 p-3.5 rounded-xl">
+                            <div>
+                              <strong className="text-slate-700 block mb-1">Alasan Siswa:</strong>
+                              <p className="whitespace-pre-wrap text-slate-900 bg-white p-2.5 rounded-lg border border-stone-200">
+                                {ans?._reason || '(Siswa tidak menuliskan alasan)'}
+                              </p>
+                            </div>
+                            {(q.reasonRubric || q.reasonSampleAnswer) && (
+                              <p className="text-[11px] text-slate-600">
+                                <strong>Acuan Alasan:</strong> {q.reasonRubric || q.reasonSampleAnswer}
+                              </p>
+                            )}
+                            <div className="flex flex-wrap items-end gap-2 pt-1">
+                              <div>
+                                <label className="text-[11px] font-bold text-slate-700 block">
+                                  Skor Alasan (0 - {q.reasonPoints})
+                                </label>
+                                <input
+                                  type="number"
+                                  step="0.5"
+                                  min={0}
+                                  max={q.reasonPoints}
+                                  value={essayInputs[q.id]?.score ?? ''}
+                                  onChange={(e) =>
+                                    setEssayInputs({
+                                      ...essayInputs,
+                                      [q.id]: { ...(essayInputs[q.id] || {}), score: e.target.value },
+                                    })
+                                  }
+                                  className="w-24 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold"
+                                />
+                              </div>
+                              <div className="flex-1 min-w-[180px]">
+                                <label className="text-[11px] font-bold text-slate-700 block">Catatan Guru</label>
+                                <input
+                                  type="text"
+                                  value={essayInputs[q.id]?.feedback ?? ''}
+                                  onChange={(e) =>
+                                    setEssayInputs({
+                                      ...essayInputs,
+                                      [q.id]: { ...(essayInputs[q.id] || {}), feedback: e.target.value },
+                                    })
+                                  }
+                                  placeholder="Opsional..."
+                                  className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
+                                />
+                              </div>
+                              <button
+                                onClick={() => handleSaveEssayGrade(q.id)}
+                                className="px-3.5 py-1.5 rounded-lg bg-[#9F2D3A] text-white text-xs font-bold hover:bg-[#7F1F2B] cursor-pointer"
+                              >
+                                Simpan Nilai Alasan
+                              </button>
+                            </div>
                           </div>
-                        ))}
+                        )}
                       </div>
                     )}
 

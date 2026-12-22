@@ -5,6 +5,7 @@ import test from 'node:test';
 import PDFDocument from 'pdfkit';
 import {
   computeAttemptScore,
+  getQuestionTotalPoints,
   gradeBenarSalah,
   gradePgKompleks,
   sanitizeRichHtml,
@@ -12,7 +13,12 @@ import {
   toTitleCaseName,
   validateQuestionPayload,
 } from '../lib/scoring.js';
-import { extractPdfText, generateQuestionsFromPdf, parseStructuredQuestions } from '../lib/pdf-generator.js';
+import {
+  autoAssignPointsTo100,
+  extractPdfText,
+  generateQuestionsFromPdf,
+  parseStructuredQuestions,
+} from '../lib/pdf-generator.js';
 import { generateCsvReport, generatePdfReport } from '../lib/report-export.js';
 import { createMemoryStore } from '../lib/store.js';
 import { createApp } from '../server.js';
@@ -594,28 +600,39 @@ test('parseStructuredQuestions isolates section passages, strips BS checkboxes, 
   assert.ok(parsed[3].rubric.includes('Min. 2 pancaindra'));
   assert.ok(parsed[3].sampleAnswer.includes('Kamar tidurku bercat biru muda'));
 
-  // Verify bundled Kelas 7 Bahasa Indonesia dataset
-  const rawJson = fs.readFileSync(new URL('../data/exam-bindo-kelas7.json', import.meta.url), 'utf8');
-  assert.equal(/examhub/i.test(rawJson), false);
-  const bundle = JSON.parse(rawJson);
-  assert.equal(bundle.exam.id, 'exam_bindo_kelas7');
-  assert.deepEqual(bundle.exam.classIds, ['kelas_7']);
-  assert.equal(bundle.exam.shuffleOptions, false);
-  assert.equal(bundle.exam.requireToken, false);
-  assert.equal(bundle.questions.length, 38);
+  // Verify bundled Bahasa Indonesia Kelas 7, 8, and 9 datasets (33 questions each, total exact 100 pts)
+  for (const [k, file, clsId] of [
+    ['7', '../data/exam-bindo-kelas7.json', 'kelas_7'],
+    ['8', '../data/exam-bindo-kelas8.json', 'kelas_8'],
+    ['9', '../data/exam-bindo-kelas9.json', 'kelas_9'],
+  ]) {
+    const rawJson = fs.readFileSync(new URL(file, import.meta.url), 'utf8');
+    assert.equal(/examhub/i.test(rawJson), false, `Kelas ${k} contains examhub`);
+    const bundle = JSON.parse(rawJson);
+    assert.equal(bundle.exam.id, `exam_bindo_kelas${k}`);
+    assert.deepEqual(bundle.exam.classIds, [clsId]);
+    assert.equal(bundle.exam.shuffleOptions, false);
+    assert.equal(bundle.exam.requireToken, false);
+    assert.equal(bundle.questions.length, 33);
 
-  const pgCount = bundle.questions.filter((q) => q.type === 'pg_kompleks').length;
-  const bsCount = bundle.questions.filter((q) => q.type === 'benar_salah').length;
-  const esaiCount = bundle.questions.filter((q) => q.type === 'esai').length;
-  const totalPts = bundle.questions.reduce((s, q) => s + Number(q.points || 0), 0);
-  assert.equal(pgCount, 25);
-  assert.equal(bsCount, 10);
-  assert.equal(esaiCount, 3);
-  assert.equal(totalPts, 100);
+    const pgCount = bundle.questions.filter((q) => q.type === 'pg_kompleks').length;
+    const bsList = bundle.questions.filter((q) => q.type === 'benar_salah');
+    const esaiCount = bundle.questions.filter((q) => q.type === 'esai').length;
+    const totalPts = bundle.questions.reduce((s, q) => s + getQuestionTotalPoints(q), 0);
+    assert.equal(pgCount, 20);
+    assert.equal(bsList.length, 10);
+    assert.equal(esaiCount, 3);
+    assert.equal(totalPts, 100);
+    for (const bs of bsList) {
+      assert.equal(bs.points, 1);
+      assert.equal(bs.requireReason, true);
+      assert.equal(bs.reasonPoints, 2);
+    }
 
-  for (const q of bundle.questions) {
-    const v = validateQuestionPayload(q);
-    assert.equal(v.valid, true, `Question failed validation: ${v.error}`);
+    for (const q of bundle.questions) {
+      const v = validateQuestionPayload(q);
+      assert.equal(v.valid, true, `Kelas ${k} question failed validation: ${v.errors?.join(', ')}`);
+    }
   }
 });
 
@@ -771,5 +788,206 @@ test('Admin can edit questions safely after attempts with auto-recalculation, XS
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+// ==================== 13. BENAR/SALAH ALASAN + STRICT 100-POINT RULE + AUTO-WEIGHTING ====================
+test('Benar/Salah Alasan grading, strict 100-point save enforcement, and autoAssignPointsTo100 work end-to-end', async () => {
+  // Unit check: autoAssignPointsTo100 ALWAYS sums to 100 across arbitrary question mixes
+  const mix1 = autoAssignPointsTo100([
+    { type: 'pg_kompleks', points: 10 },
+    { type: 'pg_kompleks', points: 10 },
+    { type: 'pg_kompleks', points: 10 },
+    { type: 'benar_salah', points: 1, requireReason: true, reasonPoints: 2 },
+    { type: 'benar_salah', points: 1, requireReason: true, reasonPoints: 2 },
+    { type: 'esai', points: 20 },
+  ]);
+  const sum1 = Math.round(mix1.reduce((s, q) => s + getQuestionTotalPoints(q), 0) * 100) / 100;
+  assert.equal(sum1, 100);
+  assert.equal(mix1[3].points, 1);
+  assert.ok(mix1[3].reasonPoints > 0);
+
+  const store = createMemoryStore();
+  const tokenMap = new Map([
+    ['admin-tok', { uid: 'admin-1', email: 'nadhifahaisyah99@gmail.com', name: 'Admin' }],
+    ['stu-tok', { uid: 'stu-bs-1', email: 'siswa.bs@school.id', name: 'Siswa BS' }],
+  ]);
+  const app = createApp({
+    store,
+    verifyToken: async (tok) => {
+      if (!tokenMap.has(tok)) throw new Error('Invalid token');
+      return tokenMap.get(tok);
+    },
+  });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  async function reqJson(method, urlPath, token, body) {
+    const headers = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const res = await fetch(`${base}${urlPath}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return { status: res.status, data: await res.json() };
+  }
+
+  try {
+    const cls = await reqJson('POST', '/api/admin/classes', 'admin-tok', { name: 'Kelas 8', code: 'KLS8' });
+    const ex = await reqJson('POST', '/api/admin/exams', 'admin-tok', {
+      title: 'Ujian B/S Alasan & 100 Poin',
+      classIds: [cls.data.classRoom.id],
+      durationMinutes: 45,
+      status: 'draft',
+      requireToken: false,
+    });
+    const examId = ex.data.exam.id;
+
+    // 1) Batch save with 90 points (< 100) MUST be rejected (400)
+    const under100 = await reqJson('POST', `/api/admin/exams/${examId}/questions/batch`, 'admin-tok', {
+      questions: [
+        {
+          type: 'benar_salah',
+          promptHtml: '<p>Pernyataan 1</p>',
+          points: 1,
+          requireReason: true,
+          reasonPoints: 9,
+          reasonRubric: 'Seharusnya memesona',
+          statements: [{ id: 'S1', text: 'Bentuk baku meN- + pesona adalah mempesona.' }],
+          correctMap: { S1: false },
+        },
+        {
+          type: 'pg_kompleks',
+          promptHtml: '<p>PG 1</p>',
+          points: 80,
+          options: [
+            { id: 'A', text: 'Benar' },
+            { id: 'B', text: 'Salah' },
+          ],
+          correctOptionIds: ['A'],
+        },
+      ],
+    });
+    assert.equal(under100.status, 400);
+
+    // 2) Batch save with 110 points (> 100) MUST be rejected (400)
+    const over100 = await reqJson('POST', `/api/admin/exams/${examId}/questions/batch`, 'admin-tok', {
+      questions: [
+        {
+          type: 'pg_kompleks',
+          promptHtml: '<p>PG 1</p>',
+          points: 60,
+          options: [
+            { id: 'A', text: 'A' },
+            { id: 'B', text: 'B' },
+          ],
+          correctOptionIds: ['A'],
+        },
+        {
+          type: 'pg_kompleks',
+          promptHtml: '<p>PG 2</p>',
+          points: 50,
+          options: [
+            { id: 'A', text: 'A' },
+            { id: 'B', text: 'B' },
+          ],
+          correctOptionIds: ['A'],
+        },
+      ],
+    });
+    assert.equal(over100.status, 400);
+
+    // 3) Batch save with EXACT 100 points (B/S: 1 pt choice + 19 pt Alasan = 20; PG: 80 -> total 100) succeeds!
+    const exact100 = await reqJson('POST', `/api/admin/exams/${examId}/questions/batch`, 'admin-tok', {
+      questions: [
+        {
+          type: 'benar_salah',
+          promptHtml: '<p>Tentukan Benar/Salah dan alasannya.</p>',
+          points: 1,
+          requireReason: true,
+          reasonPoints: 19,
+          reasonRubric: 'Seharusnya memesona',
+          statements: [{ id: 'S1', text: 'Bentuk baku meN- + pesona adalah mempesona.' }],
+          correctMap: { S1: false },
+        },
+        {
+          type: 'pg_kompleks',
+          promptHtml: '<p>PG 1</p>',
+          points: 80,
+          options: [
+            { id: 'A', text: 'Benar' },
+            { id: 'B', text: 'Salah' },
+          ],
+          correctOptionIds: ['A'],
+        },
+      ],
+    });
+    assert.equal(exact100.status, 201);
+    assert.equal(exact100.data.totalPoints, 100);
+    const bsQId = exact100.data.questions[0].id;
+    const pgQId = exact100.data.questions[1].id;
+
+    // 4) Batch weights update with 95 points MUST be rejected (400), 100 points succeeds (200)
+    const badWeights = await reqJson('PUT', `/api/admin/exams/${examId}/questions/weights`, 'admin-tok', {
+      weights: [
+        { id: bsQId, points: 1, reasonPoints: 14 },
+        { id: pgQId, points: 80 },
+      ],
+    });
+    assert.equal(badWeights.status, 400);
+
+    const goodWeights = await reqJson('PUT', `/api/admin/exams/${examId}/questions/weights`, 'admin-tok', {
+      weights: [
+        { id: bsQId, points: 1, reasonPoints: 29 },
+        { id: pgQId, points: 70 },
+      ],
+    });
+    assert.equal(goodWeights.status, 200);
+    assert.equal(goodWeights.data.totalPoints, 100);
+
+    // Publish exam (exact 100 -> allowed!)
+    const pub = await reqJson('PUT', `/api/admin/exams/${examId}`, 'admin-tok', { status: 'published' });
+    assert.equal(pub.status, 200);
+
+    // Student joins KLS8, starts exam (verify requireReason & reasonPoints present, reasonRubric NOT leaked)
+    await reqJson('PATCH', '/api/auth/profile', 'stu-tok', { displayName: 'dina alasan' });
+    await reqJson('POST', '/api/student/join-class', 'stu-tok', { code: 'KLS8' });
+    const startRes = await reqJson('POST', `/api/student/attempts/${examId}/start`, 'stu-tok', {});
+    assert.equal(startRes.status, 200);
+    const stuBsQ = startRes.data.questions.find((q) => q.id === bsQId);
+    assert.equal(stuBsQ.points, 1);
+    assert.equal(stuBsQ.requireReason, true);
+    assert.equal(stuBsQ.reasonPoints, 29);
+    assert.equal(stuBsQ.reasonRubric, undefined);
+
+    // Student submits: PG right (70) + B/S choice right (1) + Alasan text (ungraded yet -> 0) => finalScore = 71, essayGraded = false
+    const subRes = await reqJson('POST', `/api/student/attempts/${examId}/submit`, 'stu-tok', {
+      answers: {
+        [pgQId]: ['A'],
+        [bsQId]: { S1: false, _reason: 'Huruf p luluh sehingga bentuk bakunya adalah memesona.' },
+      },
+    });
+    assert.equal(subRes.status, 200);
+    assert.equal(subRes.data.result.autoScore, 71);
+    assert.equal(subRes.data.result.essayGraded, false);
+    assert.equal(subRes.data.result.finalScore, 71);
+
+    // Admin grades the Benar/Salah Alasan with 25 out of 29 -> finalScore becomes 71 + 25 = 96, essayGraded = true!
+    const attemptId = `${examId}_stu-bs-1`;
+    const gradeRes = await reqJson('POST', `/api/admin/attempts/${attemptId}/grade-essay`, 'admin-tok', {
+      questionId: bsQId,
+      score: 25,
+      feedback: 'Alasan tepat dan jelas.',
+    });
+    assert.equal(gradeRes.status, 200);
+    assert.equal(gradeRes.data.attempt.essayScore, 25);
+    assert.equal(gradeRes.data.attempt.finalScore, 96);
+    assert.equal(gradeRes.data.attempt.essayGraded, true);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 
 

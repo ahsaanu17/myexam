@@ -1,0 +1,1089 @@
+{
+  "exam": {
+    "id": "exam_bindo_kelas8",
+    "seedVersion": 2,
+    "title": "Latihan Bahasa Indonesia Kelas 8",
+    "description": "Copywriting (Media), Laporan Hasil Observasi & Jurnal Ilmiah · 20 PG Kompleks (40 poin) + 10 Benar/Salah & Alasan (10 + 20 poin) + 3 Esai (30 poin) = 100 Poin.",
+    "classIds": [
+      "kelas_8"
+    ],
+    "durationMinutes": 60,
+    "status": "published",
+    "requireToken": false,
+    "token": "BINDO8",
+    "shuffleQuestions": false,
+    "shuffleOptions": false,
+    "maxTabSwitches": 3,
+    "showResultToStudent": true,
+    "partialScoring": true
+  },
+  "questions": [
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Bazar Kelas VIII-A &amp; Kampanye Tumbler</strong></p><p>(1) Postingan Instagram @bazar_kelas8a: “Laper pas jam istirahat tapi malas antre panjang? Stan Kelas VIII-A punya Risol Mayo Lumer yang baru digoreng hangat! Nikmati harga cuma Rp3.000/pcs (beli 3 Rp8.000). Amankan porsimu di depan Perpustakaan sekarang sebelum ludes! Tag teman sebangkumu!” (2) Poster mading Sekolah Hijau: “Satu Tumbler Hari Ini, Selamatkan Bumi Nanti! Setiap hari, ratusan botol sekali pakai menumpuk di tempat sampah kantin. Bawa botol minummu ke sekolah mulai besok!”</p></blockquote><p>Dalam rumus AIDA pada postingan (1), kalimat “Amankan porsimu di depan Perpustakaan sekarang sebelum ludes!” termasuk bagian …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Daftar Pustaka (sumber rujukan)."
+        },
+        {
+          "id": "B",
+          "text": "Action (CTA / ajakan bertindak)."
+        },
+        {
+          "id": "C",
+          "text": "Definisi Umum (pengertian produk)."
+        },
+        {
+          "id": "D",
+          "text": "Attention (hook pembuka)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Bazar Kelas VIII-A &amp; Kampanye Tumbler</strong></p><p>(1) Postingan Instagram @bazar_kelas8a: “Laper pas jam istirahat tapi malas antre panjang? Stan Kelas VIII-A punya Risol Mayo Lumer yang baru digoreng hangat! Nikmati harga cuma Rp3.000/pcs (beli 3 Rp8.000). Amankan porsimu di depan Perpustakaan sekarang sebelum ludes! Tag teman sebangkumu!” (2) Poster mading Sekolah Hijau: “Satu Tumbler Hari Ini, Selamatkan Bumi Nanti! Setiap hari, ratusan botol sekali pakai menumpuk di tempat sampah kantin. Bawa botol minummu ke sekolah mulai besok!”</p></blockquote><p>Pernyataan mana yang BENAR tentang poster (2) “Satu Tumbler Hari Ini, Selamatkan Bumi Nanti!”? (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Teks tersebut mengajak siswa membeli botol plastik sekali pakai."
+        },
+        {
+          "id": "B",
+          "text": "Teks tersebut berisi janji mustahil (overclaim)."
+        },
+        {
+          "id": "C",
+          "text": "Kalimat utamanya berfungsi sebagai slogan yang singkat dan mudah diingat."
+        },
+        {
+          "id": "D",
+          "text": "Teks tersebut termasuk kampanye nonkomersial (peduli lingkungan)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Bazar Kelas VIII-A &amp; Kampanye Tumbler</strong></p><p>(1) Postingan Instagram @bazar_kelas8a: “Laper pas jam istirahat tapi malas antre panjang? Stan Kelas VIII-A punya Risol Mayo Lumer yang baru digoreng hangat! Nikmati harga cuma Rp3.000/pcs (beli 3 Rp8.000). Amankan porsimu di depan Perpustakaan sekarang sebelum ludes! Tag teman sebangkumu!” (2) Poster mading Sekolah Hijau: “Satu Tumbler Hari Ini, Selamatkan Bumi Nanti! Setiap hari, ratusan botol sekali pakai menumpuk di tempat sampah kantin. Bawa botol minummu ke sekolah mulai besok!”</p></blockquote><p>Untuk mengajak teman di Instagram ramai berkomentar dan menandai temannya pada foto bazar, media yang paling tepat adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Caption media sosial."
+        },
+        {
+          "id": "B",
+          "text": "Abstrak jurnal ilmiah."
+        },
+        {
+          "id": "C",
+          "text": "Laporan Hasil Observasi."
+        },
+        {
+          "id": "D",
+          "text": "Surat izin tidak masuk sekolah."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 1: Bazar Kelas VIII-A &amp; Kampanye Tumbler</strong></p><p>(1) Postingan Instagram @bazar_kelas8a: “Laper pas jam istirahat tapi malas antre panjang? Stan Kelas VIII-A punya Risol Mayo Lumer yang baru digoreng hangat! Nikmati harga cuma Rp3.000/pcs (beli 3 Rp8.000). Amankan porsimu di depan Perpustakaan sekarang sebelum ludes! Tag teman sebangkumu!” (2) Poster mading Sekolah Hijau: “Satu Tumbler Hari Ini, Selamatkan Bumi Nanti! Setiap hari, ratusan botol sekali pakai menumpuk di tempat sampah kantin. Bawa botol minummu ke sekolah mulai besok!”</p></blockquote><p>Ciri-ciri kalimat copywriting yang efektif saat mempromosikan stan es teh kelas adalah … (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Menutup dengan ajakan (CTA) beserta lokasi stan yang jelas."
+        },
+        {
+          "id": "B",
+          "text": "Menjelekkan stan kelas lain agar pembeli merasa malu."
+        },
+        {
+          "id": "C",
+          "text": "Menyebut keunggulan nyata produk (mis. daun teh asli) dan harga jelas."
+        },
+        {
+          "id": "D",
+          "text": "Membuka dengan hook atau pertanyaan yang dekat dengan pembaca."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Radar Red Flag — Etika Periklanan</strong></p><p>Perhatikan 4 klaim berikut: (1) “Krim Wajah Instan: Putih permanen dalam 2 menit tanpa efek samping!” (2) “Keripik Singkong Kriuk: 100% singkong petani lokal tanpa pengawet.” (3) “Kuota UNLIMITED SEPUASNYA! (*syarat kecil: kecepatan turun jadi 1 kbps setelah 500 MB).” (4) “Sepatu merek sebelah gampang jebol! Pakai merek kami biar nggak dianggap kuper!”</p></blockquote><p>Dari klaim (1)–(4) di atas, manakah yang termasuk iklan JUJUR dan ETIS?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Klaim (3) — karena menyembunyikan syarat penurunan kecepatan."
+        },
+        {
+          "id": "B",
+          "text": "Klaim (4) — karena memberi label ‘kuper’ pada pembaca."
+        },
+        {
+          "id": "C",
+          "text": "Klaim (1) — karena menjanjikan hasil putih dalam 2 menit."
+        },
+        {
+          "id": "D",
+          "text": "Klaim (4) — karena menyebut sepatu pesaing gampang jebol."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Radar Red Flag — Etika Periklanan</strong></p><p>Perhatikan 4 klaim berikut: (1) “Krim Wajah Instan: Putih permanen dalam 2 menit tanpa efek samping!” (2) “Keripik Singkong Kriuk: 100% singkong petani lokal tanpa pengawet.” (3) “Kuota UNLIMITED SEPUASNYA! (*syarat kecil: kecepatan turun jadi 1 kbps setelah 500 MB).” (4) “Sepatu merek sebelah gampang jebol! Pakai merek kami biar nggak dianggap kuper!”</p></blockquote><p>Dari segi etika periklanan, manakah analisis yang BENAR mengenai Teks 2? (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Klaim (4) melanggar etika karena merendahkan pesaing dan melakukan social shaming."
+        },
+        {
+          "id": "B",
+          "text": "Klaim (2) merupakan contoh syarat tersembunyi yang menjebak."
+        },
+        {
+          "id": "C",
+          "text": "Klaim (1) termasuk overclaim karena menjanjikan hal yang mustahil secara ilmiah."
+        },
+        {
+          "id": "D",
+          "text": "Klaim (3) sepenuhnya jujur karena judul dan syaratnya sejalan."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A",
+        "C"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 2: Radar Red Flag — Etika Periklanan</strong></p><p>Perhatikan 4 klaim berikut: (1) “Krim Wajah Instan: Putih permanen dalam 2 menit tanpa efek samping!” (2) “Keripik Singkong Kriuk: 100% singkong petani lokal tanpa pengawet.” (3) “Kuota UNLIMITED SEPUASNYA! (*syarat kecil: kecepatan turun jadi 1 kbps setelah 500 MB).” (4) “Sepatu merek sebelah gampang jebol! Pakai merek kami biar nggak dianggap kuper!”</p></blockquote><p>Dalam A/B Testing promosi Class Meeting OSIS, mengapa “Siap Bawa Piala Class Meeting? Daftar Futsal &amp; Estafet sekarang!” lebih kuat daripada “Diberitahukan besok ada Class Meeting di lapangan”?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Karena menggunakan gaya laporan ilmiah yang kaku."
+        },
+        {
+          "id": "B",
+          "text": "Karena punya hook bersemangat, menyebut cabang lomba konkret, dan langsung memberi CTA."
+        },
+        {
+          "id": "C",
+          "text": "Karena menyembunyikan informasi kegiatan agar siswa bingung."
+        },
+        {
+          "id": "D",
+          "text": "Karena tidak memiliki ajakan bertindak sama sekali."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Aktivitas Kantin &amp; Taman TOGA Sekolah</strong></p><p>(1) Kantin sekolah adalah fasilitas penyedia makanan dan minuman bagi warga sekolah selama jam belajar. (2) Area kantin terdiri atas 6 kios permanen yang menjual aneka menu: nasi rames, soto ayam, mi rebus, dan buah potong. Di bagian tengah tersedia 12 meja kayu panjang berkapasitas 72 siswa. (3) Berdasarkan pengamatan tersebut, kantin sekolah berperan memenuhi kebutuhan konsumsi siswa. Ketersediaan 4 tempat sampah terpilah turut mendukung kebersihan area makan.</p></blockquote><p>Urutan 3 struktur utama Teks LHO pada Teks 3 adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Simpulan → Definisi Umum → Deskripsi Bagian."
+        },
+        {
+          "id": "B",
+          "text": "Attention → Interest → Desire → Action."
+        },
+        {
+          "id": "C",
+          "text": "Definisi Umum → Deskripsi Bagian → Simpulan."
+        },
+        {
+          "id": "D",
+          "text": "Judul → Daftar Pustaka → Abstrak."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "C"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Aktivitas Kantin &amp; Taman TOGA Sekolah</strong></p><p>(1) Kantin sekolah adalah fasilitas penyedia makanan dan minuman bagi warga sekolah selama jam belajar. (2) Area kantin terdiri atas 6 kios permanen yang menjual aneka menu: nasi rames, soto ayam, mi rebus, dan buah potong. Di bagian tengah tersedia 12 meja kayu panjang berkapasitas 72 siswa. (3) Berdasarkan pengamatan tersebut, kantin sekolah berperan memenuhi kebutuhan konsumsi siswa. Ketersediaan 4 tempat sampah terpilah turut mendukung kebersihan area makan.</p></blockquote><p>Manakah kalimat OBJEKTIF yang layak masuk ke dalam Teks LHO? (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Makanan di kios nomor dua paling enak sedunia.”"
+        },
+        {
+          "id": "B",
+          "text": "“Di ruang perpustakaan tersedia 4 meja baca dan 2 unit AC.”"
+        },
+        {
+          "id": "C",
+          "text": "“Taman TOGA ditanami jahe merah, kunyit, kencur, dan daun sirih.”"
+        },
+        {
+          "id": "D",
+          "text": "“Suasana perpustakaan terasa sangat membosankan sekali.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B",
+        "C"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Aktivitas Kantin &amp; Taman TOGA Sekolah</strong></p><p>(1) Kantin sekolah adalah fasilitas penyedia makanan dan minuman bagi warga sekolah selama jam belajar. (2) Area kantin terdiri atas 6 kios permanen yang menjual aneka menu: nasi rames, soto ayam, mi rebus, dan buah potong. Di bagian tengah tersedia 12 meja kayu panjang berkapasitas 72 siswa. (3) Berdasarkan pengamatan tersebut, kantin sekolah berperan memenuhi kebutuhan konsumsi siswa. Ketersediaan 4 tempat sampah terpilah turut mendukung kebersihan area makan.</p></blockquote><p>Pada Teks 3, kalimat “Kantin sekolah adalah fasilitas penyedia makanan dan minuman…” disebut kalimat definisi karena …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Memuat keluhan tentang antrean panjang."
+        },
+        {
+          "id": "B",
+          "text": "Menjelaskan pengertian umum objek menggunakan kata penghubung ‘adalah’."
+        },
+        {
+          "id": "C",
+          "text": "Menceritakan perasaan pribadi penulis saat makan."
+        },
+        {
+          "id": "D",
+          "text": "Mengajak pembaca membeli makanan dengan harga diskon."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 3: Aktivitas Kantin &amp; Taman TOGA Sekolah</strong></p><p>(1) Kantin sekolah adalah fasilitas penyedia makanan dan minuman bagi warga sekolah selama jam belajar. (2) Area kantin terdiri atas 6 kios permanen yang menjual aneka menu: nasi rames, soto ayam, mi rebus, dan buah potong. Di bagian tengah tersedia 12 meja kayu panjang berkapasitas 72 siswa. (3) Berdasarkan pengamatan tersebut, kantin sekolah berperan memenuhi kebutuhan konsumsi siswa. Ketersediaan 4 tempat sampah terpilah turut mendukung kebersihan area makan.</p></blockquote><p>Kaidah kebahasaan wajib LHO yang tampak jelas pada paragraf (2) Teks 3 adalah … (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Memuat data angka konkret (6 kios, 12 meja, 72 siswa)."
+        },
+        {
+          "id": "B",
+          "text": "Memakai klaim promosi berlebihan seperti “termurah sejagat”."
+        },
+        {
+          "id": "C",
+          "text": "Menggunakan tanda koma (,) sebelum kata ‘dan’ pada perincian 3+ unsur."
+        },
+        {
+          "id": "D",
+          "text": "Menggunakan tanda titik dua (:) sebelum perincian menu."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Menyusun &amp; Menyunting Catatan Lapangan</strong></p><p>Tiga potongan acak: (P) “Transportasi siswa adalah sarana perpindahan peserta didik dari rumah ke sekolah.” (Q) “Dengan demikian, pola transportasi didominasi kendaraan bermotor.” (R) “Tercatat 62% siswa diantar motor/mobil, 23% naik sepeda, dan 15% jalan kaki.” Catatan mentah lain: “Perpustakaan sekolahku adem dan koleksi bukunya lumayan banyak, enak buat baca.”</p></blockquote><p>Urutan yang tepat untuk menyusun (P), (Q), dan (R) menjadi LHO yang runtut adalah …</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "(Q) → (P) → (R)."
+        },
+        {
+          "id": "B",
+          "text": "(R) → (P) → (Q)."
+        },
+        {
+          "id": "C",
+          "text": "(Q) → (R) → (P)."
+        },
+        {
+          "id": "D",
+          "text": "(P) → (R) → (Q)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Menyusun &amp; Menyunting Catatan Lapangan</strong></p><p>Tiga potongan acak: (P) “Transportasi siswa adalah sarana perpindahan peserta didik dari rumah ke sekolah.” (Q) “Dengan demikian, pola transportasi didominasi kendaraan bermotor.” (R) “Tercatat 62% siswa diantar motor/mobil, 23% naik sepeda, dan 15% jalan kaki.” Catatan mentah lain: “Perpustakaan sekolahku adem dan koleksi bukunya lumayan banyak, enak buat baca.”</p></blockquote><p>Manakah kalimat berikut yang SUDAH tepat sebagai suntingan objektif catatan perpustakaan?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "“Koleksi bukunya lumayan banyak, bikin betah baca lama-lama.”"
+        },
+        {
+          "id": "B",
+          "text": "“Bikin senang deh kalau istirahat di perpustakaan.”"
+        },
+        {
+          "id": "C",
+          "text": "“Perpustakaan kami adem banget dan super nyaman.”"
+        },
+        {
+          "id": "D",
+          "text": "“Menurut saya, perpustakaan ini jauh lebih keren daripada sekolah lain.”"
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 4: Menyusun &amp; Menyunting Catatan Lapangan</strong></p><p>Tiga potongan acak: (P) “Transportasi siswa adalah sarana perpindahan peserta didik dari rumah ke sekolah.” (Q) “Dengan demikian, pola transportasi didominasi kendaraan bermotor.” (R) “Tercatat 62% siswa diantar motor/mobil, 23% naik sepeda, dan 15% jalan kaki.” Catatan mentah lain: “Perpustakaan sekolahku adem dan koleksi bukunya lumayan banyak, enak buat baca.”</p></blockquote><p>Apa perbedaan paling mendasar antara Teks LHO dan Teks Deskripsi?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Keduanya selalu memuat ajakan membeli produk (CTA)."
+        },
+        {
+          "id": "B",
+          "text": "LHO bersifat objektif/ilmiah untuk objek umum dengan data terukur, sedangkan Deskripsi boleh melibatkan kesan pribadi untuk objek khusus."
+        },
+        {
+          "id": "C",
+          "text": "LHO tidak boleh memuat fakta, sedangkan Deskripsi hanya berisi tabel angka."
+        },
+        {
+          "id": "D",
+          "text": "LHO selalu memakai bahasa santai, sedangkan Deskripsi wajib memakai angka persentase."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Abstrak Mini Jurnal Lingkungan Sekolah</strong></p><p>Judul: Pengaruh Penggunaan Tumbler terhadap Timbulan Sampah Botol Plastik di SMP Kota Bandung (2025). Penulis: R. Pratama &amp; S. Wulandari. Jurnal Pendidikan Lingkungan, Vol. 7 No. 2. Abstrak: Penelitian ini bertujuan mengukur penurunan jumlah botol plastik sekali pakai setelah penerapan program bawa tumbler selama 4 minggu. Metode yang digunakan adalah observasi langsung dan pencatatan harian pada 3 kelas VIII (96 siswa). Hasil menunjukkan rata-rata sampah botol turun dari 74 menjadi 19 botol per hari (turun 74,3%). Disimpulkan bahwa pembiasaan membawa tumbler efektif menekan sampah plastik sekolah.</p></blockquote><p>Bagian mana yang paling tepat dibaca PERTAMA kali untuk tahu gambaran cepat isi sebuah jurnal?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Daftar Pustaka saja."
+        },
+        {
+          "id": "B",
+          "text": "Judul dan Abstrak."
+        },
+        {
+          "id": "C",
+          "text": "Iklan di halaman sampul."
+        },
+        {
+          "id": "D",
+          "text": "Komentar pembaca di media sosial."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "B"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Abstrak Mini Jurnal Lingkungan Sekolah</strong></p><p>Judul: Pengaruh Penggunaan Tumbler terhadap Timbulan Sampah Botol Plastik di SMP Kota Bandung (2025). Penulis: R. Pratama &amp; S. Wulandari. Jurnal Pendidikan Lingkungan, Vol. 7 No. 2. Abstrak: Penelitian ini bertujuan mengukur penurunan jumlah botol plastik sekali pakai setelah penerapan program bawa tumbler selama 4 minggu. Metode yang digunakan adalah observasi langsung dan pencatatan harian pada 3 kelas VIII (96 siswa). Hasil menunjukkan rata-rata sampah botol turun dari 74 menjadi 19 botol per hari (turun 74,3%). Disimpulkan bahwa pembiasaan membawa tumbler efektif menekan sampah plastik sekolah.</p></blockquote><p>Langkah mana yang BENAR saat mencari jurnal ilmiah yang kredibel di internet? (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Mengutip blog anonim tanpa penulis maupun daftar pustaka."
+        },
+        {
+          "id": "B",
+          "text": "Memilih artikel promosi produk yang penuh klaim berlebihan."
+        },
+        {
+          "id": "C",
+          "text": "Memakai kata kunci spesifik dan mengecek nama penulis, instansi, serta tahun terbit."
+        },
+        {
+          "id": "D",
+          "text": "Mencari lewat portal akademik seperti Google Scholar, Garuda, atau SINTA."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "C",
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Abstrak Mini Jurnal Lingkungan Sekolah</strong></p><p>Judul: Pengaruh Penggunaan Tumbler terhadap Timbulan Sampah Botol Plastik di SMP Kota Bandung (2025). Penulis: R. Pratama &amp; S. Wulandari. Jurnal Pendidikan Lingkungan, Vol. 7 No. 2. Abstrak: Penelitian ini bertujuan mengukur penurunan jumlah botol plastik sekali pakai setelah penerapan program bawa tumbler selama 4 minggu. Metode yang digunakan adalah observasi langsung dan pencatatan harian pada 3 kelas VIII (96 siswa). Hasil menunjukkan rata-rata sampah botol turun dari 74 menjadi 19 botol per hari (turun 74,3%). Disimpulkan bahwa pembiasaan membawa tumbler efektif menekan sampah plastik sekolah.</p></blockquote><p>Berdasarkan Abstrak Teks 5, berapakah penurunan rata-rata sampah botol plastik yang tercatat?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Tetap sama di angka 96 botol per hari."
+        },
+        {
+          "id": "B",
+          "text": "Naik dari 19 menjadi 74 botol per hari."
+        },
+        {
+          "id": "C",
+          "text": "Tidak dicantumkan dalam abstrak."
+        },
+        {
+          "id": "D",
+          "text": "Turun dari 74 menjadi 19 botol per hari (74,3%)."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "D"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Abstrak Mini Jurnal Lingkungan Sekolah</strong></p><p>Judul: Pengaruh Penggunaan Tumbler terhadap Timbulan Sampah Botol Plastik di SMP Kota Bandung (2025). Penulis: R. Pratama &amp; S. Wulandari. Jurnal Pendidikan Lingkungan, Vol. 7 No. 2. Abstrak: Penelitian ini bertujuan mengukur penurunan jumlah botol plastik sekali pakai setelah penerapan program bawa tumbler selama 4 minggu. Metode yang digunakan adalah observasi langsung dan pencatatan harian pada 3 kelas VIII (96 siswa). Hasil menunjukkan rata-rata sampah botol turun dari 74 menjadi 19 botol per hari (turun 74,3%). Disimpulkan bahwa pembiasaan membawa tumbler efektif menekan sampah plastik sekolah.</p></blockquote><p>Manakah kalimat rujukan/parafrasa yang TEPAT dan bebas plagiarisme dari Teks 5? (jawaban lebih dari 1)</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Menurut Pratama & Wulandari (2025), program tumbler selama 4 minggu menurunkan sampah botol hingga 74,3%."
+        },
+        {
+          "id": "B",
+          "text": "Mengubah angka 74,3% menjadi 99% supaya terdengar lebih hebat."
+        },
+        {
+          "id": "C",
+          "text": "Studi Pratama & Wulandari (2025) terhadap 96 siswa menunjukkan rata-rata botol turun dari 74 menjadi 19 per hari."
+        },
+        {
+          "id": "D",
+          "text": "Menyalin seluruh abstrak kata per kata tanpa menyebut nama penulis maupun tahun."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A",
+        "C"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Abstrak Mini Jurnal Lingkungan Sekolah</strong></p><p>Judul: Pengaruh Penggunaan Tumbler terhadap Timbulan Sampah Botol Plastik di SMP Kota Bandung (2025). Penulis: R. Pratama &amp; S. Wulandari. Jurnal Pendidikan Lingkungan, Vol. 7 No. 2. Abstrak: Penelitian ini bertujuan mengukur penurunan jumlah botol plastik sekali pakai setelah penerapan program bawa tumbler selama 4 minggu. Metode yang digunakan adalah observasi langsung dan pencatatan harian pada 3 kelas VIII (96 siswa). Hasil menunjukkan rata-rata sampah botol turun dari 74 menjadi 19 botol per hari (turun 74,3%). Disimpulkan bahwa pembiasaan membawa tumbler efektif menekan sampah plastik sekolah.</p></blockquote><p>Manakah pernyataan yang BENAR mengenai urutan dan ciri jurnal ilmiah?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Jurnal ilmiah boleh mengarang angka tanpa metode penelitian."
+        },
+        {
+          "id": "B",
+          "text": "Daftar Pustaka selalu diletakkan di halaman paling awal sebelum Judul."
+        },
+        {
+          "id": "C",
+          "text": "Jurnal ilmiah tidak pernah mencantumkan nama penulis."
+        },
+        {
+          "id": "D",
+          "text": "Simpulan selalu ditulis sebelum Pendahuluan."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "E"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "pg_kompleks",
+      "promptHtml": "<blockquote><p><strong>Teks 5: Abstrak Mini Jurnal Lingkungan Sekolah</strong></p><p>Judul: Pengaruh Penggunaan Tumbler terhadap Timbulan Sampah Botol Plastik di SMP Kota Bandung (2025). Penulis: R. Pratama &amp; S. Wulandari. Jurnal Pendidikan Lingkungan, Vol. 7 No. 2. Abstrak: Penelitian ini bertujuan mengukur penurunan jumlah botol plastik sekali pakai setelah penerapan program bawa tumbler selama 4 minggu. Metode yang digunakan adalah observasi langsung dan pencatatan harian pada 3 kelas VIII (96 siswa). Hasil menunjukkan rata-rata sampah botol turun dari 74 menjadi 19 botol per hari (turun 74,3%). Disimpulkan bahwa pembiasaan membawa tumbler efektif menekan sampah plastik sekolah.</p></blockquote><p>Jika kamu membuat poster kampanye Sekolah Hijau, mengapa mengutip data jurnal lebih baik daripada menulis overclaim?</p>",
+      "imageId": "",
+      "points": 2,
+      "options": [
+        {
+          "id": "A",
+          "text": "Karena data jurnal membuat pesan kampanye jujur, kuat, dan bisa dibuktikan."
+        },
+        {
+          "id": "B",
+          "text": "Karena overclaim dianjurkan dalam semua iklan sekolah."
+        },
+        {
+          "id": "C",
+          "text": "Karena data jurnal membuat poster penuh janji mustahil."
+        },
+        {
+          "id": "D",
+          "text": "Karena sumber ilmiah harus disembunyikan."
+        },
+        {
+          "id": "E",
+          "text": "Semua jawaban salah"
+        }
+      ],
+      "statements": [],
+      "rubric": "",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [
+        "A"
+      ],
+      "correctMap": {},
+      "sampleAnswer": "",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Dalam rumus AIDA, huruf A terakhir (Action) berisi ajakan bertindak (CTA) yang jelas."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Iklan “Putih permanen dalam 2 menit tanpa efek samping!” termasuk contoh overclaim (redflag)."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Slogan yang baik sebaiknya ditulis sepanjang satu paragraf penuh agar lengkap."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Slogan idealnya singkat (3 — 7 kata), padat, dan mudah diingat.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Slogan idealnya singkat (3 — 7 kata), padat, dan mudah diingat."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Merendahkan produk pesaing secara kasar adalah cara promosi etis yang dianjurkan."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Itu melanggar etika iklan (redflag / social shaming).",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Itu melanggar etika iklan (redflag / social shaming)."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Tiga struktur utama Teks LHO adalah Definisi Umum, Deskripsi Bagian, dan Simpulan."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Kata penghubung ‘adalah’ dan ‘merupakan’ merupakan penanda khas kalimat definisi dalam LHO."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Kalimat “Bakso kantin paling enak dan suasananya bikin betah banget” layak masuk Teks LHO objektif."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Itu opini subjektif; ganti dengan fakta atau data terukur.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Itu opini subjektif; ganti dengan fakta atau data terukur."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "“Taman itu ditanami: jahe kunyit dan serai.”"
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Seharusnya: “Taman itu ditanami tiga obat: jahe, kunyit, dan serai.”",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Seharusnya: “Taman itu ditanami tiga obat: jahe, kunyit, dan serai.”"
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Membaca abstrak terlebih dahulu membantu kita memahami tujuan, metode, dan hasil utama jurnal secara cepat."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": true
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Pernyataan sudah benar — nilai berdasarkan ketepatan alasan/penjelasan singkat siswa."
+    },
+    {
+      "type": "benar_salah",
+      "promptHtml": "<p>Tentukan apakah pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong>, lalu tuliskan alasannya.</p>",
+      "imageId": "",
+      "points": 1,
+      "options": [],
+      "statements": [
+        {
+          "id": "S1",
+          "text": "Blog tanpa nama penulis, tahun terbit, dan daftar pustaka sama kredibelnya dengan jurnal akademik terindeks."
+        }
+      ],
+      "rubric": "",
+      "requireReason": true,
+      "reasonPoints": 2,
+      "reasonRubric": "Jurnal kredibel wajib jelas penulis, instansi, tahun, dan daftar pustakanya.",
+      "correctOptionIds": [],
+      "correctMap": {
+        "S1": false
+      },
+      "sampleAnswer": "",
+      "reasonSampleAnswer": "Jurnal kredibel wajib jelas penulis, instansi, tahun, dan daftar pustakanya."
+    },
+    {
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 1: Slogan &amp; CTA Kampanye Sekolah</strong></p><p>Pilih satu tema: bebas sampah plastik, gemar membaca di perpustakaan, atau antiperundungan. Buatlah 1 slogan singkat (maks. 7 kata) dan 1 kalimat ajakan (Action/CTA) yang jelas dan jujur.</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "statements": [],
+      "rubric": "Slogan singkat & berima/padat (45) • CTA jelas & menggerakkan (45) • Bebas overclaim & rapi (10).",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [],
+      "correctMap": {},
+      "sampleAnswer": "Slogan: “Satu Tumbler Hari Ini, Bumi Bersih Nanti!” CTA: “Bawa botol minummu sendiri ke sekolah mulai besok pagi!”",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 2: Mengubah Opini Menjadi Kalimat LHO</strong></p><p>Ubah catatan santai ini menjadi 2 kalimat LHO objektif (sertakan 1 kalimat definisi dengan ‘adalah’/‘merupakan’ dan 1 data angka sederhana): “Taman depan kelas cantik banget, ada banyak tanaman obat.”</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "statements": [],
+      "rubric": "Kalimat definisi tepat (40) • Bebas opini + ada data angka (40) • Tanda baca rapi (20).",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [],
+      "correctMap": {},
+      "sampleAnswer": "Taman depan kelas VIII-A merupakan lahan hijau berukuran 2×4 meter. Area tersebut ditanami 3 jenis tanaman obat: jahe merah, kunyit, dan daun sirih.",
+      "reasonSampleAnswer": ""
+    },
+    {
+      "type": "esai",
+      "promptHtml": "<p><strong>Esai 3: Parafrasa Singkat Abstrak Jurnal</strong></p><p>Dari Abstrak Teks 5 (program tumbler di SMP Kota Bandung), tuliskan 1–2 kalimat ringkasan dengan bahasamu sendiri yang memuat temuan angka utamanya serta nama penulis dan tahunnya.</p>",
+      "imageId": "",
+      "points": 10,
+      "options": [],
+      "statements": [],
+      "rubric": "Temuan angka akurat (45) • Parafrasa bahasa sendiri (35) • Cantumkan penulis & tahun (20).",
+      "requireReason": false,
+      "reasonPoints": 0,
+      "reasonRubric": "",
+      "correctOptionIds": [],
+      "correctMap": {},
+      "sampleAnswer": "Pratama & Wulandari (2025) menemukan bahwa kebiasaan membawa tumbler selama 4 minggu pada 96 siswa mampu memangkas sampah botol plastik dari 74 menjadi 19 botol per hari (turun 74,3%).",
+      "reasonSampleAnswer": ""
+    }
+  ]
+}

@@ -7,7 +7,9 @@ import helmet from 'helmet';
 import multer from 'multer';
 import {
   computeAttemptScore,
+  getQuestionTotalPoints,
   isQuestionAnswered,
+  round2,
   sanitizePlainText,
   sanitizeStudentAnswers,
   shuffleDeterministic,
@@ -110,8 +112,8 @@ export function createApp({ store, verifyToken } = {}) {
   }
 
   // Load bundled exams:
-  // 1) 10-question Teka-Teki sample exam (kelas_9 + public landing preview)
-  // 2) Uploaded 38-question Bahasa Indonesia Kelas 7 exam (kelas_7 / KLS7)
+  // 1) 10-question Teka-Teki sample exam (public landing preview)
+  // 2) Uploaded 33-question Bahasa Indonesia exams for Kelas 7 (KLS7), Kelas 8 (KLS8), and Kelas 9 (KLS9)
   function loadBundledJson(filename) {
     const filePath = path.join(__dirname, 'data', filename);
     if (!fs.existsSync(filePath)) return null;
@@ -124,16 +126,33 @@ export function createApp({ store, verifyToken } = {}) {
 
   const sampleExamBundle = loadBundledJson('sample-tekateki.json');
   const kelas7ExamBundle = loadBundledJson('exam-bindo-kelas7.json');
+  const kelas8ExamBundle = loadBundledJson('exam-bindo-kelas8.json');
+  const kelas9ExamBundle = loadBundledJson('exam-bindo-kelas9.json');
 
   async function seedExamBundleIfMissing(bundle, fallbackClassIds = []) {
     if (!bundle?.exam?.id) return false;
     const ex = bundle.exam;
+    const targetVersion = Number(ex.seedVersion || 1);
     const existingExam = await dataStore.getDoc('exams', ex.id);
-    if (existingExam) return false;
+    if (existingExam && Number(existingExam.seedVersion || 1) >= targetVersion) {
+      return false;
+    }
+
+    // If upgrading an older seeded exam version, remove stale questions/keys cleanly first
+    if (existingExam) {
+      const [oldQs, oldKeys] = await Promise.all([
+        dataStore.listDocs('questions', [{ field: 'examId', op: '==', value: ex.id }]),
+        dataStore.listDocs('question_keys', [{ field: 'examId', op: '==', value: ex.id }]),
+      ]);
+      await Promise.all([
+        ...oldQs.map((q) => dataStore.deleteDoc('questions', q.id)),
+        ...oldKeys.map((k) => dataStore.deleteDoc('question_keys', k.id)),
+      ]);
+    }
 
     const now = nowIso();
     const qs = bundle.questions || [];
-    const totalPoints = qs.reduce((sum, q) => sum + Number(q.points || 0), 0);
+    const totalPoints = round2(qs.reduce((sum, q) => sum + getQuestionTotalPoints(q), 0));
     const classIds = Array.isArray(ex.classIds) && ex.classIds.length > 0 ? ex.classIds : fallbackClassIds;
 
     await Promise.all(
@@ -153,6 +172,9 @@ export function createApp({ store, verifyToken } = {}) {
               options: q.options || [],
               statements: q.statements || [],
               rubric: q.rubric || '',
+              requireReason: Boolean(q.requireReason || Number(q.reasonPoints) > 0),
+              reasonPoints: Number(q.reasonPoints || 0),
+              reasonRubric: q.reasonRubric || '',
               createdAt: now,
               updatedAt: now,
             },
@@ -168,6 +190,7 @@ export function createApp({ store, verifyToken } = {}) {
               correctOptionIds: q.correctOptionIds || [],
               correctMap: q.correctMap || {},
               sampleAnswer: q.sampleAnswer || '',
+              reasonSampleAnswer: q.reasonSampleAnswer || '',
               updatedAt: now,
             },
             false
@@ -191,8 +214,8 @@ export function createApp({ store, verifyToken } = {}) {
         description: ex.description,
         classIds,
         durationMinutes: ex.durationMinutes || 60,
-        startTime: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-        endTime: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+        startTime: existingExam?.startTime || new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+        endTime: existingExam?.endTime || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
         status: ex.status || 'published',
         requireToken: Boolean(ex.requireToken),
         shuffleQuestions: Boolean(ex.shuffleQuestions),
@@ -202,8 +225,9 @@ export function createApp({ store, verifyToken } = {}) {
         partialScoring: ex.partialScoring !== false,
         questionCount: qs.length,
         totalPoints,
-        createdBy: 'system_seed',
-        createdAt: now,
+        seedVersion: targetVersion,
+        createdBy: existingExam?.createdBy || 'system_seed',
+        createdAt: existingExam?.createdAt || now,
         updatedAt: now,
       },
       false
@@ -215,8 +239,7 @@ export function createApp({ store, verifyToken } = {}) {
 
   /**
    * Idempotently seed default classes Kelas 7 (KLS7), Kelas 8 (KLS8), Kelas 9 (KLS9),
-   * the 10-question Teka-Teki sample exam (kelas_9), and the uploaded 38-question
-   * Bahasa Indonesia Kelas 7 exam (kelas_7), cleaning up any older sample exam.
+   * and the uploaded 33-question Bahasa Indonesia exams for Kelas 7, 8, and 9.
    */
   async function ensureSampleExamSeeded() {
     const now = nowIso();
@@ -270,8 +293,9 @@ export function createApp({ store, verifyToken } = {}) {
       invalidateExamCache(legacyExamId);
     }
 
-    await seedExamBundleIfMissing(sampleExamBundle, ['kelas_9']);
     await seedExamBundleIfMissing(kelas7ExamBundle, ['kelas_7']);
+    await seedExamBundleIfMissing(kelas8ExamBundle, ['kelas_8']);
+    await seedExamBundleIfMissing(kelas9ExamBundle, ['kelas_9']);
   }
 
   let sampleSeedPromise = null;
@@ -888,6 +912,16 @@ export function createApp({ store, verifyToken } = {}) {
       return res.status(400).json({ error: 'Waktu selesai jadwal harus setelah waktu mulai.' });
     }
 
+    const nextStatus = ['draft', 'published', 'closed'].includes(req.body?.status) ? req.body.status : existing.status;
+    if (nextStatus === 'published' && Number(existing.questionCount || 0) > 0) {
+      const currentTotal = round2(Number(existing.totalPoints || 0));
+      if (Math.abs(currentTotal - 100) >= 0.01) {
+        return res.status(400).json({
+          error: `Total bobot poin ujian saat ini ${currentTotal} poin. Wajib tepat 100 poin sebelum ujian dipublikasikan.`,
+        });
+      }
+    }
+
     const now = nowIso();
     const updated = {
       ...existing,
@@ -897,7 +931,7 @@ export function createApp({ store, verifyToken } = {}) {
       durationMinutes: Math.round(durationMinutes),
       startTime,
       endTime,
-      status: ['draft', 'published', 'closed'].includes(req.body?.status) ? req.body.status : existing.status,
+      status: nextStatus,
       requireToken: req.body?.requireToken !== undefined ? Boolean(req.body.requireToken) : existing.requireToken,
       shuffleQuestions:
         req.body?.shuffleQuestions !== undefined ? Boolean(req.body.shuffleQuestions) : existing.shuffleQuestions,
@@ -969,14 +1003,52 @@ export function createApp({ store, verifyToken } = {}) {
   // ==================== ADMIN QUESTIONS & IMAGES ====================
   async function syncExamQuestionStats(examId) {
     const questions = await dataStore.listDocs('questions', [{ field: 'examId', op: '==', value: examId }]);
-    const totalPoints = questions.reduce((sum, q) => sum + Number(q.points || 0), 0);
+    const totalPoints = round2(questions.reduce((sum, q) => sum + getQuestionTotalPoints(q), 0));
     await dataStore.setDoc(
       'exams',
       examId,
-      { questionCount: questions.length, totalPoints: Math.round(totalPoints * 100) / 100, updatedAt: nowIso() },
+      { questionCount: questions.length, totalPoints, updatedAt: nowIso() },
       true
     );
     invalidateExamCache(examId);
+    return { questionCount: questions.length, totalPoints };
+  }
+
+  async function recalculateSubmittedAttempts(examId, now) {
+    const attempts = await dataStore.listDocs('attempts', [{ field: 'examId', op: '==', value: examId }]);
+    const submittedAttempts = attempts.filter((a) => a.status === 'submitted');
+    if (submittedAttempts.length === 0) return 0;
+    const { exam, questions, keysById } = await getExamWithQuestionsCached(examId);
+    let recalculated = 0;
+    await Promise.all(
+      submittedAttempts.map(async (att) => {
+        const score = computeAttemptScore({
+          questions,
+          keysById,
+          answers: att.answers || {},
+          essayGrades: att.essayGrades || {},
+          partialScoring: exam?.partialScoring !== false,
+        });
+        await dataStore.setDoc(
+          'attempts',
+          att.id,
+          {
+            autoScore: score.autoScore,
+            autoMaxScore: score.autoMaxScore,
+            essayScore: score.essayScore,
+            essayMaxScore: score.essayMaxScore,
+            finalScore: score.finalScore,
+            maxScore: score.maxScore,
+            essayGraded: score.essayGraded,
+            questionBreakdown: score.questionBreakdown,
+            updatedAt: now,
+          },
+          true
+        );
+        recalculated++;
+      })
+    );
+    return recalculated;
   }
 
   app.post('/api/admin/images', requireAuth, requireAdmin, imageUpload.single('image'), async (req, res) => {
@@ -1022,6 +1094,7 @@ export function createApp({ store, verifyToken } = {}) {
           correctOptionIds: k.correctOptionIds || [],
           correctMap: k.correctMap || {},
           sampleAnswer: k.sampleAnswer || '',
+          reasonSampleAnswer: k.reasonSampleAnswer || '',
         };
       });
     res.json({ exam, questions: merged, locked, attemptCount: attempts.length });
@@ -1036,6 +1109,15 @@ export function createApp({ store, verifyToken } = {}) {
     if (!v.valid) return res.status(400).json({ error: v.errors.join(' ') });
 
     const existing = await dataStore.listDocs('questions', [{ field: 'examId', op: '==', value: examId }]);
+    const currentTotal = round2(existing.reduce((sum, q) => sum + getQuestionTotalPoints(q), 0));
+    const addedPts = getQuestionTotalPoints(v.questionData);
+    const projectedTotal = round2(currentTotal + addedPts);
+    if (projectedTotal > 100.001) {
+      return res.status(400).json({
+        error: `Total poin ujian akan menjadi ${projectedTotal} poin (melebihi batas maksimal 100 poin). Sisa poin tersedia: ${round2(Math.max(0, 100 - currentTotal))} poin.`,
+      });
+    }
+
     const nextOrder = existing.length > 0 ? Math.max(...existing.map((q) => Number(q.order || 0))) + 1 : 1;
     const now = nowIso();
 
@@ -1054,8 +1136,74 @@ export function createApp({ store, verifyToken } = {}) {
       false
     );
 
-    await syncExamQuestionStats(examId);
-    res.status(201).json({ question: { ...created, ...v.keyData } });
+    const stats = await syncExamQuestionStats(examId);
+    res.status(201).json({ question: { ...created, ...v.keyData }, totalPoints: stats.totalPoints });
+  });
+
+  // Batch update question weights (points + reasonPoints) — STRICTLY requires total === 100
+  app.put('/api/admin/exams/:examId/questions/weights', requireAuth, requireAdmin, async (req, res) => {
+    const examId = req.params.examId;
+    const exam = await dataStore.getDoc('exams', examId);
+    if (!exam) return res.status(404).json({ error: 'Ujian tidak ditemukan.' });
+
+    const updates = Array.isArray(req.body?.weights) ? req.body.weights : [];
+    if (updates.length === 0) {
+      return res.status(400).json({ error: 'Daftar bobot poin kosong.' });
+    }
+
+    const existing = await dataStore.listDocs('questions', [{ field: 'examId', op: '==', value: examId }]);
+    const byId = new Map(existing.map((q) => [q.id, q]));
+    const updateMap = new Map();
+    for (const item of updates) {
+      if (!item?.id || !byId.has(item.id)) continue;
+      const q = byId.get(item.id);
+      const pts = Number(item.points);
+      const reasonPts = q.type === 'benar_salah' ? Number(item.reasonPoints ?? 0) : 0;
+      if (!Number.isFinite(pts) || pts <= 0 || pts > 100) {
+        return res.status(400).json({ error: 'Setiap bobot poin soal harus antara 0.5 sampai 100.' });
+      }
+      if (!Number.isFinite(reasonPts) || reasonPts < 0 || reasonPts > 100) {
+        return res.status(400).json({ error: 'Setiap bobot poin alasan harus antara 0 sampai 100.' });
+      }
+      updateMap.set(item.id, {
+        points: round2(pts),
+        reasonPoints: round2(reasonPts),
+        requireReason: q.type === 'benar_salah' ? reasonPts > 0 : false,
+      });
+    }
+
+    const projectedTotal = round2(
+      existing.reduce((sum, q) => {
+        const u = updateMap.get(q.id);
+        return sum + getQuestionTotalPoints(u ? { ...q, ...u } : q);
+      }, 0)
+    );
+    if (Math.abs(projectedTotal - 100) >= 0.01) {
+      return res.status(400).json({
+        error: `Total bobot poin saat ini ${projectedTotal} poin. Total poin wajib tepat 100 agar dapat disimpan.`,
+      });
+    }
+
+    const now = nowIso();
+    await Promise.all(
+      [...updateMap.entries()].map(([qId, u]) =>
+        dataStore.setDoc(
+          'questions',
+          qId,
+          {
+            points: u.points,
+            reasonPoints: u.reasonPoints,
+            requireReason: u.requireReason,
+            updatedAt: now,
+          },
+          true
+        )
+      )
+    );
+
+    const stats = await syncExamQuestionStats(examId);
+    const recalculatedAttempts = await recalculateSubmittedAttempts(examId, now);
+    res.json({ ok: true, totalPoints: stats.totalPoints, recalculatedAttempts });
   });
 
   app.put('/api/admin/exams/:examId/questions/:questionId', requireAuth, requireAdmin, async (req, res) => {
@@ -1065,7 +1213,10 @@ export function createApp({ store, verifyToken } = {}) {
       return res.status(404).json({ error: 'Soal tidak ditemukan.' });
     }
 
-    const attempts = await dataStore.listDocs('attempts', [{ field: 'examId', op: '==', value: examId }]);
+    const [attempts, allQuestions] = await Promise.all([
+      dataStore.listDocs('attempts', [{ field: 'examId', op: '==', value: examId }]),
+      dataStore.listDocs('questions', [{ field: 'examId', op: '==', value: examId }]),
+    ]);
     const hasAttempts = attempts.length > 0;
     if (hasAttempts && req.body?.type && req.body.type !== existing.type) {
       return res.status(409).json({
@@ -1079,6 +1230,16 @@ export function createApp({ store, verifyToken } = {}) {
       type: hasAttempts ? existing.type : req.body?.type,
     });
     if (!v.valid) return res.status(400).json({ error: v.errors.join(' ') });
+
+    const otherTotal = round2(
+      allQuestions.filter((q) => q.id !== questionId).reduce((sum, q) => sum + getQuestionTotalPoints(q), 0)
+    );
+    const projectedTotal = round2(otherTotal + getQuestionTotalPoints(v.questionData));
+    if (projectedTotal > 100.001) {
+      return res.status(400).json({
+        error: `Total poin ujian akan menjadi ${projectedTotal} poin (melebihi batas maksimal 100 poin). Maksimal poin untuk soal ini: ${round2(Math.max(0, 100 - otherTotal))} poin.`,
+      });
+    }
 
     const now = nowIso();
     const updated = {
@@ -1095,44 +1256,14 @@ export function createApp({ store, verifyToken } = {}) {
       false
     );
 
-    await syncExamQuestionStats(examId);
+    const stats = await syncExamQuestionStats(examId);
+    const recalculatedAttempts = await recalculateSubmittedAttempts(examId, now);
 
-    // Recalculate all submitted attempts when question keys or points change so grades stay 100% consistent
-    let recalculatedAttempts = 0;
-    const submittedAttempts = attempts.filter((a) => a.status === 'submitted');
-    if (submittedAttempts.length > 0) {
-      const { exam, questions, keysById } = await getExamWithQuestionsCached(examId);
-      await Promise.all(
-        submittedAttempts.map(async (att) => {
-          const score = computeAttemptScore({
-            questions,
-            keysById,
-            answers: att.answers || {},
-            essayGrades: att.essayGrades || {},
-            partialScoring: exam?.partialScoring !== false,
-          });
-          await dataStore.setDoc(
-            'attempts',
-            att.id,
-            {
-              autoScore: score.autoScore,
-              autoMaxScore: score.autoMaxScore,
-              essayScore: score.essayScore,
-              essayMaxScore: score.essayMaxScore,
-              finalScore: score.finalScore,
-              maxScore: score.maxScore,
-              essayGraded: score.essayGraded,
-              questionBreakdown: score.questionBreakdown,
-              updatedAt: now,
-            },
-            true
-          );
-          recalculatedAttempts++;
-        })
-      );
-    }
-
-    res.json({ question: { ...updated, ...v.keyData }, recalculatedAttempts });
+    res.json({
+      question: { ...updated, ...v.keyData },
+      totalPoints: stats.totalPoints,
+      recalculatedAttempts,
+    });
   });
 
   app.delete('/api/admin/exams/:examId/questions/:questionId', requireAuth, requireAdmin, async (req, res) => {
@@ -1182,6 +1313,10 @@ export function createApp({ store, verifyToken } = {}) {
       if (!exam) return res.status(404).json({ error: 'Ujian tidak ditemukan.' });
       if (!req.file) return res.status(400).json({ error: 'Pilih file PDF terlebih dahulu (maks. 10 MB).' });
 
+      const existing = await dataStore.listDocs('questions', [{ field: 'examId', op: '==', value: req.params.examId }]);
+      const existingTotal = round2(existing.reduce((s, q) => s + getQuestionTotalPoints(q), 0));
+      const remainingTarget = existingTotal > 0 && existingTotal < 100 ? round2(100 - existingTotal) : 100;
+
       const counts = {
         pg_kompleks: Number(req.body?.pgCount ?? 4),
         benar_salah: Number(req.body?.bsCount ?? 3),
@@ -1199,13 +1334,14 @@ export function createApp({ store, verifyToken } = {}) {
         difficulty,
         topic,
         apiKey,
+        targetTotal: remainingTarget,
       });
 
       if (!result.ok) {
         return res.status(422).json({ error: result.message, code: result.code });
       }
 
-      res.json(result);
+      res.json({ ...result, existingTotal, targetTotal: remainingTarget });
     } catch (err) {
       res.status(500).json({ error: err?.message || 'Gagal memproses file PDF.' });
     }
@@ -1231,6 +1367,15 @@ export function createApp({ store, verifyToken } = {}) {
     }
 
     const existing = await dataStore.listDocs('questions', [{ field: 'examId', op: '==', value: examId }]);
+    const existingTotal = round2(existing.reduce((s, q) => s + getQuestionTotalPoints(q), 0));
+    const batchTotal = round2(validated.reduce((s, v) => s + getQuestionTotalPoints(v.questionData), 0));
+    const projectedTotal = round2(existingTotal + batchTotal);
+    if (Math.abs(projectedTotal - 100) >= 0.01) {
+      return res.status(400).json({
+        error: `Total bobot poin ujian akan menjadi ${projectedTotal} poin (soal lama ${existingTotal} + soal baru ${batchTotal}). Total poin wajib tepat 100 agar soal dapat disimpan.`,
+      });
+    }
+
     let nextOrder = existing.length > 0 ? Math.max(...existing.map((q) => Number(q.order || 0))) + 1 : 1;
     const now = nowIso();
     const saved = [];
@@ -1252,8 +1397,8 @@ export function createApp({ store, verifyToken } = {}) {
       saved.push({ ...created, ...v.keyData });
     }
 
-    await syncExamQuestionStats(examId);
-    res.status(201).json({ ok: true, savedCount: saved.length, questions: saved });
+    const stats = await syncExamQuestionStats(examId);
+    res.status(201).json({ ok: true, savedCount: saved.length, totalPoints: stats.totalPoints, questions: saved });
   });
 
   // ==================== ADMIN MONITORING, GRADING & REPORTS ====================
@@ -1291,6 +1436,7 @@ export function createApp({ store, verifyToken } = {}) {
         correctOptionIds: k.correctOptionIds || [],
         correctMap: k.correctMap || {},
         sampleAnswer: k.sampleAnswer || '',
+        reasonSampleAnswer: k.reasonSampleAnswer || '',
       };
     });
 
@@ -1306,17 +1452,23 @@ export function createApp({ store, verifyToken } = {}) {
     const feedback = sanitizePlainText(req.body?.feedback || '', 1000);
 
     const { exam, questions, keysById } = await getExamWithQuestionsCached(attempt.examId);
-    const q = questions.find((item) => item.id === questionId && item.type === 'esai');
-    if (!q) return res.status(404).json({ error: 'Soal esai tidak ditemukan pada ujian ini.' });
-    if (!Number.isFinite(score) || score < 0 || score > q.points) {
-      return res.status(400).json({ error: `Skor esai harus antara 0 sampai ${q.points}.` });
+    const q = questions.find(
+      (item) =>
+        item.id === questionId &&
+        (item.type === 'esai' || (item.type === 'benar_salah' && Number(item.reasonPoints) > 0))
+    );
+    if (!q) return res.status(404).json({ error: 'Soal esai atau alasan Benar/Salah tidak ditemukan pada ujian ini.' });
+
+    const maxPts = q.type === 'benar_salah' ? Number(q.reasonPoints) : Number(q.points);
+    if (!Number.isFinite(score) || score < 0 || score > maxPts) {
+      return res.status(400).json({ error: `Skor harus antara 0 sampai ${maxPts}.` });
     }
 
     const essayGrades = {
       ...(attempt.essayGrades || {}),
       [questionId]: {
         score: Math.round(score * 100) / 100,
-        maxScore: q.points,
+        maxScore: maxPts,
         feedback,
         gradedBy: req.userProfile.email,
         gradedAt: nowIso(),
@@ -1365,31 +1517,40 @@ export function createApp({ store, verifyToken } = {}) {
 
     for (const attempt of attempts) {
       const { exam, questions, keysById } = await getExamWithQuestionsCached(attempt.examId);
-      const essayQs = questions.filter((q) => q.type === 'esai');
-      if (essayQs.length === 0) continue;
+      const manualQs = questions.filter(
+        (q) => q.type === 'esai' || (q.type === 'benar_salah' && Number(q.reasonPoints) > 0)
+      );
+      if (manualQs.length === 0) continue;
 
       const essayGrades = { ...(attempt.essayGrades || {}) };
       let mutated = false;
 
-      for (const q of essayQs) {
+      for (const q of manualQs) {
         if (essayGrades[q.id] && Number.isFinite(Number(essayGrades[q.id].score))) {
           skippedCount++;
           continue;
         }
         try {
           const key = keysById.get(q.id) || {};
-          const studentAnswer = attempt.answers?.[q.id] || '';
+          const isBsReason = q.type === 'benar_salah';
+          const maxPts = isBsReason ? Number(q.reasonPoints) : Number(q.points);
+          const studentAnswer = isBsReason
+            ? String(attempt.answers?.[q.id]?._reason || '')
+            : String(attempt.answers?.[q.id] || '');
+          const promptForGrader = isBsReason
+            ? `${q.promptHtml} Pernyataan: ${(q.statements || []).map((s) => s.text).join('; ')}`
+            : q.promptHtml;
           const resGrade = await gradeEssayAnswer({
-            promptHtml: q.promptHtml,
-            rubric: q.rubric,
-            sampleAnswer: key.sampleAnswer,
+            promptHtml: promptForGrader,
+            rubric: isBsReason ? q.reasonRubric : q.rubric,
+            sampleAnswer: isBsReason ? key.reasonSampleAnswer : key.sampleAnswer,
             studentAnswer,
-            maxPoints: q.points,
+            maxPoints: maxPts,
             apiKey,
           });
           essayGrades[q.id] = {
             score: resGrade.score,
-            maxScore: q.points,
+            maxScore: maxPts,
             feedback: resGrade.feedback,
             gradedBy: resGrade.mode === 'ai' ? 'AI Gemini' : 'Auto-Rubrik',
             gradedAt: nowIso(),
@@ -1428,31 +1589,45 @@ export function createApp({ store, verifyToken } = {}) {
     res.json({ ok: true });
   });
 
+  async function resolveClassLabel(classId) {
+    if (!classId || classId === 'all') return { label: 'Semua Kelas', slug: 'semua-kelas' };
+    const cls = await dataStore.getDoc('classes', String(classId));
+    const name = cls?.name || String(classId);
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kelas';
+    return { label: cls?.code ? `${name} (${cls.code})` : name, slug };
+  }
+
   app.get('/api/admin/reports/csv', requireAuth, requireAdmin, async (req, res) => {
-    const rows = await getFilteredAttempts({
-      examId: req.query.examId,
-      classId: req.query.classId,
-      status: req.query.status,
-    });
+    const [rows, clsMeta] = await Promise.all([
+      getFilteredAttempts({
+        examId: req.query.examId,
+        classId: req.query.classId,
+        status: req.query.status,
+      }),
+      resolveClassLabel(req.query.classId),
+    ]);
     const csv = generateCsvReport(rows);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="laporan-nilai-myexam.csv"');
+    res.setHeader('Content-Disposition', `attachment; filename="rekap-nilai-${clsMeta.slug}-myexam.csv"`);
     res.send(csv);
   });
 
   app.get('/api/admin/reports/pdf', requireAuth, requireAdmin, async (req, res) => {
-    const rows = await getFilteredAttempts({
-      examId: req.query.examId,
-      classId: req.query.classId,
-      status: req.query.status,
-    });
+    const [rows, clsMeta] = await Promise.all([
+      getFilteredAttempts({
+        examId: req.query.examId,
+        classId: req.query.classId,
+        status: req.query.status,
+      }),
+      resolveClassLabel(req.query.classId),
+    ]);
     const pdfBuf = await generatePdfReport({
-      title: 'Laporan Hasil Ujian — MyExam',
+      title: `Rekap Nilai ${clsMeta.label} — MyExam`,
       subtitle: `Dicetak oleh ${req.userProfile.displayName} · ${new Date().toLocaleString('id-ID')}`,
       rows,
     });
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'attachment; filename="laporan-nilai-myexam.pdf"');
+    res.setHeader('Content-Disposition', `attachment; filename="rekap-nilai-${clsMeta.slug}-myexam.pdf"`);
     res.send(pdfBuf);
   });
 
@@ -1560,6 +1735,8 @@ export function createApp({ store, verifyToken } = {}) {
         promptHtml: q.promptHtml,
         imageId: q.imageId || '',
         points: q.points,
+        requireReason: q.type === 'benar_salah' ? Boolean(q.requireReason || Number(q.reasonPoints) > 0) : false,
+        reasonPoints: q.type === 'benar_salah' ? Number(q.reasonPoints || 0) : 0,
         options,
         statements: q.statements || [],
       };

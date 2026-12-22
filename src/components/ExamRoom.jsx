@@ -467,7 +467,10 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
                       {typeLabel}
                     </span>
                     <span className="text-xs text-slate-500">
-                      Soal {currentIdx + 1} dari {questions.length} · Bobot {currentQ.points} poin
+                      Soal {currentIdx + 1} dari {questions.length} ·{' '}
+                      {currentQ.type === 'benar_salah' && Number(currentQ.reasonPoints) > 0
+                        ? `Bobot ${currentQ.points} poin B/S + ${currentQ.reasonPoints} poin Alasan`
+                        : `Bobot ${currentQ.points} poin`}
                     </span>
                   </div>
                 </div>
@@ -537,11 +540,14 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
                 </div>
               )}
 
-              {/* TYPE 2: Benar / Salah */}
+              {/* TYPE 2: Benar / Salah + Alasan */}
               {currentQ.type === 'benar_salah' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <p className="text-xs font-semibold text-slate-500">
-                    Tentukan status <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan:
+                    Tentukan status <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan
+                    {currentQ.requireReason || Number(currentQ.reasonPoints) > 0
+                      ? ', kemudian tuliskan alasan Anda di kolom bawah:'
+                      : ':'}
                   </p>
                   <div className="divide-y divide-stone-200 border border-stone-200 rounded-2xl overflow-hidden">
                     {(currentQ.statements || []).map((st, sIdx) => {
@@ -583,6 +589,37 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
                       );
                     })}
                   </div>
+
+                  {(currentQ.requireReason || Number(currentQ.reasonPoints) > 0) && (
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-xs font-bold text-slate-800">
+                          Alasan (Mengapa Benar atau Mengapa Salah)
+                        </label>
+                        {Number(currentQ.reasonPoints) > 0 && (
+                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+                            Bobot Alasan: {currentQ.reasonPoints} poin (Dinilai Guru)
+                          </span>
+                        )}
+                      </div>
+                      <textarea
+                        rows={3}
+                        value={typeof answers[currentQ.id]?._reason === 'string' ? answers[currentQ.id]._reason : ''}
+                        onChange={(e) => {
+                          const prevObj =
+                            answers[currentQ.id] && typeof answers[currentQ.id] === 'object'
+                              ? answers[currentQ.id]
+                              : {};
+                          updateAnswer(currentQ.id, { ...prevObj, _reason: e.target.value });
+                        }}
+                        placeholder="Jelaskan secara singkat mengapa pernyataan di atas Benar, atau tuliskan perbaikannya jika Salah..."
+                        className="w-full rounded-xl border border-stone-300 focus:border-[#9F2D3A] focus:ring-2 focus:ring-rose-200 outline-none p-3 text-sm leading-relaxed bg-white"
+                      />
+                      <p className="text-[11px] text-slate-500">
+                        Tersimpan otomatis · Poin pilihan Benar/Salah ({currentQ.points} poin) dinilai otomatis, sedangkan alasan dinilai langsung oleh Guru.
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
 
