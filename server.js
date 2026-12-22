@@ -656,7 +656,11 @@ export function createApp({ store, verifyToken } = {}) {
         displayName: u.displayName || prev?.displayName || u.email,
         nis: u.nis || prev?.nis || '',
         role: u.role,
-        classIds: [...new Set([...(u.classIds || []), ...(prev?.classIds || [])])],
+        classIds: u.classIds?.[0]
+          ? [u.classIds[0]]
+          : prev?.classIds?.[0]
+          ? [prev.classIds[0]]
+          : [],
         signedIn: true,
         createdAt: u.createdAt,
       });
@@ -672,7 +676,8 @@ export function createApp({ store, verifyToken } = {}) {
     const email = sanitizePlainText(req.body?.email || '', 200).toLowerCase();
     const name = sanitizePlainText(req.body?.name || '', 120);
     const nis = sanitizePlainText(req.body?.nis || '', 40);
-    const classIds = Array.isArray(req.body?.classIds) ? [...new Set(req.body.classIds.map(String))] : [];
+    const rawClassIds = Array.isArray(req.body?.classIds) ? req.body.classIds.map(String).filter(Boolean) : [];
+    const singleClassIds = rawClassIds.length > 0 ? [rawClassIds[0]] : [];
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: 'Email Google siswa yang valid wajib diisi.' });
@@ -683,12 +688,17 @@ export function createApp({ store, verifyToken } = {}) {
     const existingEnroll = await dataStore.listDocs('enrollments', [{ field: 'email', op: '==', value: email }]);
     let saved;
     if (existingEnroll[0]) {
-      const mergedClasses = [...new Set([...(existingEnroll[0].classIds || []), ...classIds])];
+      const nextClassIds =
+        singleClassIds.length > 0
+          ? singleClassIds
+          : existingEnroll[0].classIds?.[0]
+          ? [existingEnroll[0].classIds[0]]
+          : [];
       saved = {
         ...existingEnroll[0],
         name,
         nis: nis || existingEnroll[0].nis || '',
-        classIds: mergedClasses,
+        classIds: nextClassIds,
         updatedAt: now,
       };
       await dataStore.setDoc('enrollments', existingEnroll[0].id, saved, true);
@@ -697,22 +707,27 @@ export function createApp({ store, verifyToken } = {}) {
         email,
         name,
         nis,
-        classIds,
+        classIds: singleClassIds,
         linkedUid: '',
         createdAt: now,
         updatedAt: now,
       });
     }
 
-    // Also update already signed-in user if present
+    // Also update already signed-in user if present (strictly 1 class per student)
     const matchingUsers = await dataStore.listDocs('users', [{ field: 'email', op: '==', value: email }]);
     if (matchingUsers[0]) {
       const u = matchingUsers[0];
-      const mergedClasses = [...new Set([...(u.classIds || []), ...classIds])];
+      const nextClassIds =
+        singleClassIds.length > 0
+          ? singleClassIds
+          : u.classIds?.[0]
+          ? [u.classIds[0]]
+          : [];
       await dataStore.setDoc(
         'users',
         u.uid,
-        { displayName: name, nis: nis || u.nis || '', classIds: mergedClasses, updatedAt: now },
+        { displayName: name, nis: nis || u.nis || '', classIds: nextClassIds, updatedAt: now },
         true
       );
     }
@@ -727,6 +742,7 @@ export function createApp({ store, verifyToken } = {}) {
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
+
     if (lines.length === 0) {
       return res.status(400).json({ error: 'Data CSV kosong.' });
     }
@@ -755,8 +771,9 @@ export function createApp({ store, verifyToken } = {}) {
       const classIds = defaultClassId ? [defaultClassId] : [];
       const existing = await dataStore.listDocs('enrollments', [{ field: 'email', op: '==', value: email }]);
       if (existing[0]) {
-        const merged = [...new Set([...(existing[0].classIds || []), ...classIds])];
-        await dataStore.setDoc('enrollments', existing[0].id, { name, nis, classIds: merged, updatedAt: now }, true);
+        const nextClassIds =
+          classIds.length > 0 ? classIds : existing[0].classIds?.[0] ? [existing[0].classIds[0]] : [];
+        await dataStore.setDoc('enrollments', existing[0].id, { name, nis, classIds: nextClassIds, updatedAt: now }, true);
       } else {
         await dataStore.addDoc('enrollments', {
           email,
@@ -771,13 +788,45 @@ export function createApp({ store, verifyToken } = {}) {
 
       const users = await dataStore.listDocs('users', [{ field: 'email', op: '==', value: email }]);
       if (users[0]) {
-        const merged = [...new Set([...(users[0].classIds || []), ...classIds])];
-        await dataStore.setDoc('users', users[0].uid, { classIds: merged, updatedAt: now }, true);
+        const nextClassIds =
+          classIds.length > 0 ? classIds : users[0].classIds?.[0] ? [users[0].classIds[0]] : [];
+        await dataStore.setDoc('users', users[0].uid, { classIds: nextClassIds, updatedAt: now }, true);
       }
       imported++;
     }
 
     res.json({ ok: true, imported, skipped });
+  });
+
+  // Assign or move a student to exactly 1 class (or empty string to remove from class)
+  app.put('/api/admin/students/class', requireAuth, requireAdmin, async (req, res) => {
+    const email = sanitizePlainText(req.body?.email || '', 200).toLowerCase();
+    const classId = sanitizePlainText(req.body?.classId || '', 80);
+    if (!email) return res.status(400).json({ error: 'Email siswa wajib diisi.' });
+
+    let cls = null;
+    if (classId) {
+      cls = await dataStore.getDoc('classes', classId);
+      if (!cls) return res.status(404).json({ error: 'Kelas tidak ditemukan.' });
+    }
+
+    const nextClassIds = classId ? [classId] : [];
+    const now = nowIso();
+    const [enrolls, users] = await Promise.all([
+      dataStore.listDocs('enrollments', [{ field: 'email', op: '==', value: email }]),
+      dataStore.listDocs('users', [{ field: 'email', op: '==', value: email }]),
+    ]);
+
+    if (enrolls.length === 0 && users.length === 0) {
+      return res.status(404).json({ error: 'Siswa tidak ditemukan.' });
+    }
+
+    await Promise.all([
+      ...enrolls.map((e) => dataStore.setDoc('enrollments', e.id, { classIds: nextClassIds, updatedAt: now }, true)),
+      ...users.map((u) => dataStore.setDoc('users', u.uid, { classIds: nextClassIds, updatedAt: now }, true)),
+    ]);
+
+    res.json({ ok: true, email, classId: classId || '', className: cls?.name || '' });
   });
 
   app.post('/api/admin/classes/:classId/members', requireAuth, requireAdmin, async (req, res) => {
@@ -798,16 +847,14 @@ export function createApp({ store, verifyToken } = {}) {
       ]);
 
       for (const e of enrolls) {
-        const set = new Set(e.classIds || []);
-        if (action === 'add') set.add(classId);
-        else set.delete(classId);
-        await dataStore.setDoc('enrollments', e.id, { classIds: [...set], updatedAt: now }, true);
+        const nextClassIds =
+          action === 'add' ? [classId] : (e.classIds || []).filter((id) => id !== classId).slice(0, 1);
+        await dataStore.setDoc('enrollments', e.id, { classIds: nextClassIds, updatedAt: now }, true);
       }
       for (const u of users) {
-        const set = new Set(u.classIds || []);
-        if (action === 'add') set.add(classId);
-        else set.delete(classId);
-        await dataStore.setDoc('users', u.uid, { classIds: [...set], updatedAt: now }, true);
+        const nextClassIds =
+          action === 'add' ? [classId] : (u.classIds || []).filter((id) => id !== classId).slice(0, 1);
+        await dataStore.setDoc('users', u.uid, { classIds: nextClassIds, updatedAt: now }, true);
       }
     }
 
@@ -1645,7 +1692,22 @@ export function createApp({ store, verifyToken } = {}) {
       });
     }
 
-    const classIds = [...new Set([...(req.userProfile.classIds || []), cls.id])];
+    const currentClassIds = Array.isArray(req.userProfile.classIds)
+      ? req.userProfile.classIds.filter(Boolean)
+      : [];
+    if (
+      req.userProfile.role !== 'admin' &&
+      currentClassIds.length > 0 &&
+      !currentClassIds.includes(cls.id)
+    ) {
+      const existingCls = await dataStore.getDoc('classes', currentClassIds[0]);
+      const existingLabel = existingCls ? `${existingCls.name} (${existingCls.code})` : currentClassIds[0];
+      return res.status(409).json({
+        error: `Anda sudah terdaftar di ${existingLabel}. Setiap siswa hanya dapat terdaftar pada 1 kelas. Hubungi Guru/Admin jika ingin pindah kelas.`,
+      });
+    }
+
+    const classIds = [cls.id];
     const displayName = req.body?.displayName
       ? toTitleCaseName(req.body.displayName, 120)
       : req.userProfile.displayName;

@@ -474,30 +474,45 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
           </div>
 
           <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-stone-200/90 shadow-xs flex flex-col justify-between">
-            <div>
-              <h2 className="font-display font-bold text-base text-slate-900">Gabung Kelas Lain</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Masukkan kode kelas dari Admin (contoh: KLS7, KLS8, KLS9).
-              </p>
-            </div>
-            <form onSubmit={handleJoinClass} className="mt-4 flex gap-2">
-              <input
-                type="text"
-                value={classCode}
-                onChange={(e) => setClassCode(e.target.value.toUpperCase())}
-                placeholder="Contoh: KLS9"
-                className="flex-1 rounded-xl border border-stone-300 px-3.5 py-2 text-sm font-mono uppercase focus:border-[#9F2D3A] focus:ring-2 focus:ring-rose-100 outline-none"
-              />
-              <button
-                type="submit"
-                disabled={joining || !classCode.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
-              >
-                <Plus className="w-4 h-4" />
-                Gabung
-              </button>
-            </form>
-            {joinMsg && <p className="text-xs font-medium text-[#9F2D3A] mt-2">{joinMsg}</p>}
+            {classes.length > 0 && !isAdminPreview ? (
+              <div className="space-y-2">
+                <h2 className="font-display font-bold text-base text-slate-900">Identitas Kelas Terdaftar</h2>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Anda terdaftar pada{' '}
+                  <strong className="text-[#9F2D3A]">
+                    {classes[0].name} ({classes[0].code})
+                  </strong>
+                  . Setiap siswa hanya dapat terdaftar di <strong>1 kelas</strong>. Hubungi Guru/Admin jika salah memilih kelas.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <h2 className="font-display font-bold text-base text-slate-900">Gabung Kelas</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Masukkan kode kelas dari Admin (contoh: KLS7, KLS8, KLS9).
+                  </p>
+                </div>
+                <form onSubmit={handleJoinClass} className="mt-4 flex gap-2">
+                  <input
+                    type="text"
+                    value={classCode}
+                    onChange={(e) => setClassCode(e.target.value.toUpperCase())}
+                    placeholder="Contoh: KLS7"
+                    className="flex-1 rounded-xl border border-stone-300 px-3.5 py-2 text-sm font-mono uppercase focus:border-[#9F2D3A] focus:ring-2 focus:ring-rose-100 outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={joining || !classCode.trim()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Gabung
+                  </button>
+                </form>
+                {joinMsg && <p className="text-xs font-medium text-[#9F2D3A] mt-2">{joinMsg}</p>}
+              </>
+            )}
           </div>
         </section>
 

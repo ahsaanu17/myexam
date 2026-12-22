@@ -533,9 +533,25 @@ test('Students joining KLS7, KLS8, KLS9 see ONLY exams assigned to their own cla
     assert.equal(list7.data.exams.length, 1);
     assert.equal(list7.data.exams[0].id, ex7.id);
 
+    // Student 7 CANNOT join a 2nd class (KLS8) -> 409 Conflict (1 student = 1 class)
+    const joinSecond = await reqJson('POST', '/api/student/join-class', 'stu-7', { code: 'KLS8' });
+    assert.equal(joinSecond.status, 409);
+
     // Student 7 CANNOT start Kelas 9 exam directly -> 403 Forbidden
     const crossClass = await reqJson('POST', `/api/student/attempts/${ex9.id}/start`, 'stu-7', {});
     assert.equal(crossClass.status, 403);
+
+    // Admin moves Student 7 to Kelas 8 via PUT /api/admin/students/class -> strictly 1 class (Kelas 8 only!)
+    const move7to8 = await reqJson('PUT', '/api/admin/students/class', 'admin-token', {
+      email: 'anak7@school.id',
+      classId: c8.id,
+    });
+    assert.equal(move7to8.status, 200);
+    const list7AfterMove = await reqJson('GET', '/api/student/exams', 'stu-7');
+    assert.equal(list7AfterMove.data.classes.length, 1);
+    assert.equal(list7AfterMove.data.classes[0].id, c8.id);
+    assert.equal(list7AfterMove.data.exams.length, 1);
+    assert.equal(list7AfterMove.data.exams[0].id, ex8.id);
 
     // Student 8 enters KLS8 -> sees ONLY ex8
     await reqJson('POST', '/api/student/join-class', 'stu-8', { code: 'KLS8' });

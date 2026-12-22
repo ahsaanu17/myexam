@@ -249,13 +249,17 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
     }
   };
 
-  const toggleClassMembership = async (email, isMember) => {
-    if (!selectedClassId) return;
+  const handleAssignStudentClass = async (email, displayName, nextClassId) => {
     try {
-      await apiFetch(`/api/admin/classes/${selectedClassId}/members`, {
-        method: 'POST',
-        body: { emails: [email], action: isMember ? 'remove' : 'add' },
+      const res = await apiFetch('/api/admin/students/class', {
+        method: 'PUT',
+        body: { email, classId: nextClassId },
       });
+      notify(
+        nextClassId
+          ? `${displayName || email} dipindahkan ke ${res.className || 'kelas baru'}.`
+          : `${displayName || email} dikeluarkan dari kelas.`
+      );
       loadCoreData();
     } catch (err) {
       notify(err.message);
@@ -997,10 +1001,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                           className="w-full sm:w-80 rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
                         />
                         <span className="text-xs text-slate-500">
-                          Menampilkan <strong>{filteredStudents.length}</strong> pengguna
-                          {selectedClassId && classById.get(selectedClassId)
-                            ? ` · Kelas aktif untuk tambah/keluarkan: ${classById.get(selectedClassId).name}`
-                            : ''}
+                          Menampilkan <strong>{filteredStudents.length}</strong> pengguna · Setiap siswa hanya terdaftar pada <strong>1 kelas</strong>
                         </span>
                       </div>
 
@@ -1013,11 +1014,7 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                               <th className="px-4 py-2.5">Email</th>
                               <th className="px-4 py-2.5">NIS</th>
                               <th className="px-4 py-2.5">Status</th>
-                              <th className="px-4 py-2.5 text-right">
-                                {selectedClassId && classById.get(selectedClassId)
-                                  ? `Aksi (${classById.get(selectedClassId).name})`
-                                  : 'Keanggotaan'}
-                              </th>
+                              <th className="px-4 py-2.5 text-right">Atur / Pindah Kelas</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-stone-100">
@@ -1029,10 +1026,8 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                               </tr>
                             ) : (
                               filteredStudents.map((s) => {
-                                const inClass = selectedClassId && (s.classIds || []).includes(selectedClassId);
-                                const memberClasses = (s.classIds || [])
-                                  .map((cid) => classById.get(cid))
-                                  .filter(Boolean);
+                                const currentClassId = (s.classIds || [])[0] || '';
+                                const currentCls = currentClassId ? classById.get(currentClassId) : null;
                                 return (
                                   <tr key={s.email} className="hover:bg-stone-50/70 align-middle">
                                     <td className="px-4 py-2.5 font-semibold text-slate-900">
@@ -1046,20 +1041,15 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                     <td className="px-4 py-2.5">
                                       {s.role === 'admin' ? (
                                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold whitespace-nowrap">
-                                          Semua Kelas
+                                          Admin (Semua Kelas)
                                         </span>
-                                      ) : memberClasses.length > 0 ? (
-                                        <div className="flex flex-wrap gap-1">
-                                          {memberClasses.map((cls) => (
-                                            <span
-                                              key={cls.id}
-                                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold whitespace-nowrap ${getClassBadgeClass(cls)}`}
-                                            >
-                                              {cls.name}
-                                              <span className="font-mono text-[10px] opacity-75">· {cls.code}</span>
-                                            </span>
-                                          ))}
-                                        </div>
+                                      ) : currentCls ? (
+                                        <span
+                                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold whitespace-nowrap ${getClassBadgeClass(currentCls)}`}
+                                        >
+                                          {currentCls.name}
+                                          <span className="font-mono text-[10px] opacity-75">· {currentCls.code}</span>
+                                        </span>
                                       ) : (
                                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-500 border border-stone-200 text-[11px] font-medium whitespace-nowrap">
                                           Belum masuk kelas
@@ -1080,17 +1070,22 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                       </span>
                                     </td>
                                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
-                                      {selectedClassId && s.role !== 'admin' ? (
-                                        <button
-                                          onClick={() => toggleClassMembership(s.email, inClass)}
-                                          className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                                            inClass
-                                              ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
-                                              : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
-                                          }`}
+                                      {s.role !== 'admin' ? (
+                                        <select
+                                          aria-label={`Atur kelas untuk ${s.displayName || s.email}`}
+                                          value={currentClassId}
+                                          onChange={(e) =>
+                                            handleAssignStudentClass(s.email, s.displayName, e.target.value)
+                                          }
+                                          className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#9F2D3A] outline-none cursor-pointer"
                                         >
-                                          {inClass ? 'Keluarkan' : '+ Masukkan'}
-                                        </button>
+                                          <option value="">— Belum Masuk Kelas —</option>
+                                          {classes.map((c) => (
+                                            <option key={c.id} value={c.id}>
+                                              {c.name} ({c.code})
+                                            </option>
+                                          ))}
+                                        </select>
                                       ) : (
                                         <span className="text-xs text-slate-400">—</span>
                                       )}
