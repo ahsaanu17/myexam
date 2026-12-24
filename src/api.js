@@ -1,29 +1,34 @@
 import { auth } from './firebase';
 
-export async function getAuthHeader() {
+export async function getAuthHeader(forceRefresh = false) {
   const user = auth.currentUser;
   if (!user) throw new Error('Anda belum masuk. Silakan masuk terlebih dahulu.');
-  const token = await user.getIdToken();
+  const token = await user.getIdToken(forceRefresh);
   return { Authorization: `Bearer ${token}` };
 }
 
 export async function apiFetch(url, options = {}) {
+  const { _retriedAuth, ...fetchOpts } = options;
   const headers = {
-    ...(await getAuthHeader()),
-    ...(options.headers || {}),
+    ...(await getAuthHeader(Boolean(_retriedAuth))),
+    ...(fetchOpts.headers || {}),
   };
-  if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+  if (fetchOpts.body && !(fetchOpts.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
 
   const res = await fetch(url, {
-    ...options,
+    ...fetchOpts,
     headers,
     body:
-      options.body && !(options.body instanceof FormData) && typeof options.body !== 'string'
-        ? JSON.stringify(options.body)
-        : options.body,
+      fetchOpts.body && !(fetchOpts.body instanceof FormData) && typeof fetchOpts.body !== 'string'
+        ? JSON.stringify(fetchOpts.body)
+        : fetchOpts.body,
   });
+
+  if (res.status === 401 && !_retriedAuth && auth.currentUser) {
+    return apiFetch(url, { ...fetchOpts, _retriedAuth: true });
+  }
 
   const contentType = res.headers.get('content-type') || '';
   const data = contentType.includes('application/json') ? await res.json().catch(() => ({})) : await res.text();

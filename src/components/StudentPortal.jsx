@@ -89,9 +89,9 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
     loadExams();
   }, [loadExams]);
 
-  // Realtime Firestore listener on student's own attempts (strictly scoped by studentUid)
+  // Realtime Firestore listener on student's own attempts (paused during active exam to save reads)
   useEffect(() => {
-    if (!userProfile?.uid) return;
+    if (!userProfile?.uid || activeSession) return;
     const q = query(collection(db, 'attempts'), where('studentUid', '==', userProfile.uid));
     const unsub = onSnapshot(
       q,
@@ -108,7 +108,7 @@ export default function StudentPortal({ userProfile, onProfileUpdated, onLogout,
       }
     );
     return () => unsub();
-  }, [userProfile?.uid]);
+  }, [userProfile?.uid, activeSession]);
 
   // Step 1: Student enters full name -> auto-capitalized Title Case -> advances to Step 2 (Class Code)
   const handleConfirmName = async (e) => {

@@ -1105,7 +1105,157 @@ test('Admin can grant repeatable +5 minute extensions with RBAC, reopen submitte
     await new Promise((resolve) => server.close(resolve));
   }
 });
+// ==================== 15. QUOTA ERROR SEPARATION (503 NOT 401) ====================
+test('requireAuth returns 503 with quotaExceeded instead of fake 401 on Firestore quota errors', async () => {
+  const store = createMemoryStore();
+  const origGetDoc = store.getDoc.bind(store);
+  let throwQuota = false;
+  store.getDoc = async (col, id) => {
+    if (throwQuota && col === 'users') {
+      const err = new Error('RESOURCE_EXHAUSTED: Quota exceeded for quota metric Free daily read units');
+      err.code = 8;
+      throw err;
+    }
+    return origGetDoc(col, id);
+  };
 
+  const tokenMap = new Map([
+    ['stu-tok', { uid: 'stu-q-1', email: 'siswa.quota@school.id', name: 'Siswa Quota' }],
+  ]);
+  const app = createApp({
+    store,
+    verifyToken: async (tok) => {
+      if (!tokenMap.has(tok)) throw new Error('Invalid token');
+      return tokenMap.get(tok);
+    },
+  });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
 
+  try {
+    // Bad token still returns 401
+    const badTokRes = await fetch(`${base}/api/student/exams`, {
+      headers: { Authorization: 'Bearer bad-token' },
+    });
+    assert.equal(badTokRes.status, 401);
 
+    // Valid token + DB quota error returns 503 with quotaExceeded: true (NOT 401!)
+    throwQuota = true;
+    const quotaRes = await fetch(`${base}/api/student/exams`, {
+      headers: { Authorization: 'Bearer stu-tok' },
+    });
+    assert.equal(quotaRes.status, 503);
+    const quotaBody = await quotaRes.json();
+    assert.equal(quotaBody.quotaExceeded, true);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
 
+// ==================== 16. USER PROFILE CACHE & INVALIDATION ====================
+test('userProfileCache prevents repeated users getDoc reads and invalidates on profile update', async () => {
+  const store = createMemoryStore();
+  let userGetCalls = 0;
+  let enrollmentListCalls = 0;
+  const origGetDoc = store.getDoc.bind(store);
+  const origListDocs = store.listDocs.bind(store);
+  store.getDoc = async (col, id) => {
+    if (col === 'users' && id === 'stu-cache-1') userGetCalls++;
+    return origGetDoc(col, id);
+  };
+  store.listDocs = async (col, filters) => {
+    if (col === 'enrollments' && filters?.some((f) => f.value === 'siswa.cache@school.id')) {
+      enrollmentListCalls++;
+    }
+    return origListDocs(col, filters);
+  };
+
+  const tokenMap = new Map([
+    ['admin-tok', { uid: 'admin-1', email: 'nadhifahaisyah99@gmail.com', name: 'Admin' }],
+    ['stu-tok', { uid: 'stu-cache-1', email: 'siswa.cache@school.id', name: 'Siswa Cache' }],
+  ]);
+  const app = createApp({
+    store,
+    verifyToken: async (tok) => {
+      if (!tokenMap.has(tok)) throw new Error('Invalid token');
+      return tokenMap.get(tok);
+    },
+  });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  async function reqJson(method, urlPath, token, body) {
+    const headers = { Authorization: `Bearer ${token}` };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const res = await fetch(`${base}${urlPath}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return { status: res.status, data: await res.json() };
+  }
+
+  try {
+    // Seed class, exam, and question
+    const cls = await reqJson('POST', '/api/admin/classes', 'admin-tok', { name: 'Kelas Cache', code: 'KLS7' });
+    const ex = await reqJson('POST', '/api/admin/exams', 'admin-tok', {
+      title: 'Ujian Cache Test',
+      classIds: [cls.data.classRoom.id],
+      durationMinutes: 30,
+      status: 'draft',
+      requireToken: false,
+    });
+    const examId = ex.data.exam.id;
+    const qRes = await reqJson('POST', `/api/admin/exams/${examId}/questions`, 'admin-tok', {
+      type: 'esai',
+      promptHtml: '<p>Pertanyaan cache.</p>',
+      points: 100,
+      rubric: 'Rubrik',
+    });
+    const qId = qRes.data.question.id;
+    await reqJson('PUT', `/api/admin/exams/${examId}`, 'admin-tok', { status: 'published' });
+
+    // First student request warms cache (1 getDoc + 1 enrollments query)
+    await reqJson('POST', '/api/auth/sync', 'stu-tok');
+    assert.equal(userGetCalls, 1);
+    assert.equal(enrollmentListCalls, 1);
+
+    // Consecutive profile/join/start/answers requests hit cache until invalidated
+    await reqJson('POST', '/api/auth/sync', 'stu-tok');
+    await reqJson('POST', '/api/auth/sync', 'stu-tok');
+    assert.equal(userGetCalls, 1);
+
+    // PATCH /api/auth/profile invalidates cache -> next request refreshes once
+    const patchRes = await reqJson('PATCH', '/api/auth/profile', 'stu-tok', { displayName: 'budi cache' });
+    assert.equal(patchRes.status, 200);
+    assert.equal(patchRes.data.user.displayName, 'Budi Cache');
+    const afterPatch = await reqJson('POST', '/api/auth/sync', 'stu-tok');
+    assert.equal(afterPatch.data.user.displayName, 'Budi Cache');
+    assert.equal(userGetCalls, 2);
+
+    // Join class (invalidates cache), then start exam + 3 consecutive PUT /answers
+    await reqJson('POST', '/api/student/join-class', 'stu-tok', { code: 'KLS7' });
+    await reqJson('POST', `/api/student/attempts/${examId}/start`, 'stu-tok', {});
+    const callsAfterStart = userGetCalls;
+    const enrollAfterStart = enrollmentListCalls;
+
+    await reqJson('PUT', `/api/student/attempts/${examId}/answers`, 'stu-tok', {
+      answers: { [qId]: 'Jawaban 1' },
+      clientUpdatedAt: Date.now(),
+    });
+    await reqJson('PUT', `/api/student/attempts/${examId}/answers`, 'stu-tok', {
+      answers: { [qId]: 'Jawaban 2' },
+      clientUpdatedAt: Date.now() + 1000,
+    });
+    await reqJson('PUT', `/api/student/attempts/${examId}/answers`, 'stu-tok', {
+      answers: { [qId]: 'Jawaban 3' },
+      clientUpdatedAt: Date.now() + 2000,
+    });
+    assert.equal(userGetCalls, callsAfterStart);
+    assert.equal(enrollmentListCalls, enrollAfterStart);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

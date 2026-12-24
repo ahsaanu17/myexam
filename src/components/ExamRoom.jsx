@@ -91,6 +91,7 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
   const [syncState, setSyncState] = useState(
     previewMode ? 'preview' : initialRecovered.hadUnsyncedLocal ? 'saving' : 'synced'
   );
+  const [syncErrorMsg, setSyncErrorMsg] = useState('');
   const [lastSyncedAt, setLastSyncedAt] = useState(attempt.lastSavedAt || null);
   const [tabWarning, setTabWarning] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -105,6 +106,8 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
   const syncTimerRef = useRef(null);
   const syncingRef = useRef(false);
   const submittedRef = useRef(false);
+  const backoffUntilRef = useRef(0);
+  const consecutiveErrsRef = useRef(0);
 
   // Layer 1: Instant localStorage persistence (authenticated sessions only)
   const persistLocal = useCallback(
@@ -127,9 +130,10 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
     [storageKey, previewMode]
   );
 
-  // Layer 2: Debounced server auto-save with automatic retry on reconnect
-  const flushToServer = useCallback(async () => {
+  // Layer 2: Debounced server auto-save with exponential backoff on errors
+  const flushToServer = useCallback(async (forceManual = false) => {
     if (previewMode || submittedRef.current || syncingRef.current) return;
+    if (!forceManual && Date.now() < backoffUntilRef.current) return;
     if (!navigator.onLine) {
       setSyncState('offline');
       return;
@@ -149,6 +153,9 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
           clientUpdatedAt: snapshotTs,
         },
       });
+      consecutiveErrsRef.current = 0;
+      backoffUntilRef.current = 0;
+      setSyncErrorMsg('');
       if (res.alreadySubmitted) {
         submittedRef.current = true;
         if (storageKey) {
@@ -182,6 +189,14 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
         handleFinalSubmit(true);
         return;
       }
+      consecutiveErrsRef.current += 1;
+      const backoffMs = Math.min(120000, 30000 * Math.pow(2, consecutiveErrsRef.current - 1));
+      backoffUntilRef.current = Date.now() + backoffMs;
+      setSyncErrorMsg(
+        err?.data?.quotaExceeded
+          ? err.message
+          : err?.message || 'Gagal sinkron ke server. Jawaban tetap aman tersimpan di perangkat.'
+      );
       setSyncState(navigator.onLine ? 'error' : 'offline');
     } finally {
       syncingRef.current = false;
@@ -189,17 +204,21 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
   }, [exam.id, storageKey, previewMode, onFinished, deadlineMs]);
 
   const scheduleSync = useCallback(
-    (delayMs = 1500) => {
+    (delayMs = 5000) => {
       if (previewMode) return;
       dirtyRef.current = true;
       if (!navigator.onLine) {
         setSyncState('offline');
-      } else {
-        setSyncState('saving');
+        return;
       }
+      if (Date.now() < backoffUntilRef.current) {
+        setSyncState('error');
+        return;
+      }
+      setSyncState('saving');
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
       syncTimerRef.current = setTimeout(() => {
-        flushToServer();
+        flushToServer(false);
       }, delayMs);
     },
     [flushToServer, previewMode]
@@ -207,24 +226,30 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
 
   useEffect(() => {
     if (!previewMode && initialRecovered.hadUnsyncedLocal) {
-      flushToServer();
+      flushToServer(false);
     }
   }, [previewMode, initialRecovered.hadUnsyncedLocal, flushToServer]);
 
   useEffect(() => {
     if (previewMode) return undefined;
     const onOnline = () => {
-      if (dirtyRef.current) flushToServer();
+      if (dirtyRef.current) flushToServer(true);
     };
     const onOffline = () => setSyncState('offline');
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
 
     const interval = setInterval(() => {
-      if (dirtyRef.current && navigator.onLine && !syncingRef.current && !submittedRef.current) {
-        flushToServer();
+      if (
+        dirtyRef.current &&
+        navigator.onLine &&
+        !syncingRef.current &&
+        !submittedRef.current &&
+        Date.now() >= backoffUntilRef.current
+      ) {
+        flushToServer(false);
       }
-    }, 10000);
+    }, 30000);
 
     return () => {
       window.removeEventListener('online', onOnline);
@@ -323,7 +348,7 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
     clientTsRef.current = ts;
     setAnswers(nextAnswers);
     persistLocal(nextAnswers, flaggedRef.current, tabCountRef.current, ts);
-    scheduleSync(1500);
+    scheduleSync(5000);
   };
 
   const togglePgOption = (qId, optionId) => {
@@ -442,6 +467,29 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
           <div className="rounded-2xl bg-emerald-50 border border-emerald-300 px-4 py-3 flex items-center gap-2.5 text-sm text-emerald-900 font-semibold">
             <Clock className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>{timeExtendedNotice}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Sync Error / Quota Warning Banner */}
+      {syncState === 'error' && syncErrorMsg && (
+        <div className="max-w-6xl w-full mx-auto px-4 pt-4">
+          <div
+            role="alert"
+            className="rounded-2xl bg-rose-50 border border-rose-300 px-4 py-3 flex items-center justify-between gap-3 text-sm text-rose-950"
+          >
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
+              <span>
+                <strong>Sinkronisasi Tertunda:</strong> {syncErrorMsg}
+              </span>
+            </div>
+            <button
+              onClick={() => flushToServer(true)}
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-200/80 hover:bg-rose-200 text-rose-900 shrink-0 cursor-pointer"
+            >
+              Coba Lagi
+            </button>
           </div>
         </div>
       )}
@@ -756,7 +804,7 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
 
           <div className="pt-2 border-t border-stone-100 flex flex-col gap-2">
             <button
-              onClick={() => flushToServer()}
+              onClick={() => flushToServer(true)}
               className="w-full py-2 rounded-xl border border-stone-200 text-xs font-semibold text-slate-600 hover:bg-stone-50 cursor-pointer"
             >
               Sinkronkan Jawaban Sekarang

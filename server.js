@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
+import compression from 'compression';
 import helmet from 'helmet';
 import multer from 'multer';
 import {
@@ -74,6 +75,7 @@ export function createApp({ store, verifyToken } = {}) {
       crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
     })
   );
+  app.use(compression());
   app.use(express.json({ limit: '2mb' }));
 
   const pdfUpload = multer({
@@ -86,12 +88,44 @@ export function createApp({ store, verifyToken } = {}) {
     limits: { fileSize: 700 * 1024 },
   });
 
-  // In-memory short TTL cache for exam question metadata to make 30+ concurrent exam starts instant
+  function isQuotaError(err) {
+    const msg = String(err?.message || '').toLowerCase();
+    const code = err?.code;
+    return (
+      code === 8 ||
+      code === 429 ||
+      code === 'resource-exhausted' ||
+      code === 'RESOURCE_EXHAUSTED' ||
+      msg.includes('resource_exhausted') ||
+      msg.includes('quota')
+    );
+  }
+
+  // In-memory TTL cache for exam question metadata (invalidated on every exam/question write)
   const examCache = new Map();
-  const CACHE_TTL_MS = 15000;
+  const CACHE_TTL_MS = 30 * 60 * 1000;
   function invalidateExamCache(examId) {
     if (examId) examCache.delete(examId);
     else examCache.clear();
+  }
+
+  // In-memory TTL cache for user profiles to eliminate redundant Firestore reads per API call
+  const userProfileCache = new Map();
+  const USER_CACHE_TTL_MS = 5 * 60 * 1000;
+  const USER_CACHE_MAX_ENTRIES = 500;
+  function invalidateUserCache(uid) {
+    if (uid) userProfileCache.delete(uid);
+    else userProfileCache.clear();
+  }
+  function setCachedUserProfile(profile) {
+    if (!profile?.uid) return;
+    if (userProfileCache.has(profile.uid)) {
+      userProfileCache.delete(profile.uid);
+    } else if (userProfileCache.size >= USER_CACHE_MAX_ENTRIES) {
+      const oldestKey = userProfileCache.keys().next().value;
+      if (oldestKey !== undefined) userProfileCache.delete(oldestKey);
+    }
+    userProfileCache.set(profile.uid, { ts: Date.now(), value: profile });
   }
   async function getExamWithQuestionsCached(examId) {
     const cached = examCache.get(examId);
@@ -317,10 +351,18 @@ export function createApp({ store, verifyToken } = {}) {
   async function ensureUserProfile(decoded) {
     await triggerSampleSeedOnce();
     const uid = decoded.uid;
+    const cached = userProfileCache.get(uid);
+    if (cached && Date.now() - cached.ts < USER_CACHE_TTL_MS) {
+      return cached.value;
+    }
+
     const email = String(decoded.email || '').trim().toLowerCase();
     const existing = await dataStore.getDoc('users', uid);
 
-    const enrollments = email
+    const needsEnrollmentLookup =
+      email &&
+      (!existing || !Array.isArray(existing.classIds) || existing.classIds.length === 0);
+    const enrollments = needsEnrollmentLookup
       ? await dataStore.listDocs('enrollments', [{ field: 'email', op: '==', value: email }])
       : [];
     const enrollment = enrollments[0] || null;
@@ -359,6 +401,7 @@ export function createApp({ store, verifyToken } = {}) {
         updated.updatedAt = nowIso();
         await dataStore.setDoc('users', uid, updated, true);
       }
+      setCachedUserProfile(updated);
       return updated;
     }
 
@@ -395,28 +438,47 @@ export function createApp({ store, verifyToken } = {}) {
     if (enrollment) {
       await dataStore.setDoc('enrollments', enrollment.id, { linkedUid: uid, updatedAt: now }, true);
     }
+    setCachedUserProfile(profile);
     return profile;
   }
 
   /**
    * Authentication middleware verifying Firebase ID token.
+   * Separates token verification errors (401) from database/quota errors (503).
    */
   async function requireAuth(req, res, next) {
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!token) {
+      return res.status(401).json({ error: 'Sesi login diperlukan.' });
+    }
+
+    let decoded;
     try {
-      const header = req.headers.authorization || '';
-      const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-      if (!token) {
-        return res.status(401).json({ error: 'Sesi login diperlukan.' });
-      }
-      const decoded = await verifyIdToken(token);
+      decoded = await verifyIdToken(token);
       if (!decoded || !decoded.uid) {
         return res.status(401).json({ error: 'Token autentikasi tidak valid.' });
       }
+    } catch (_err) {
+      return res.status(401).json({ error: 'Sesi login tidak valid atau telah berakhir.' });
+    }
+
+    try {
       req.authUser = decoded;
       req.userProfile = await ensureUserProfile(decoded);
       next();
     } catch (err) {
-      return res.status(401).json({ error: 'Sesi login tidak valid atau telah berakhir.' });
+      console.error('[requireAuth] profile error:', err?.message || err);
+      if (isQuotaError(err)) {
+        return res.status(503).json({
+          error:
+            'Kuota harian database sementara penuh. Jawaban Anda tetap aman tersimpan di perangkat — jangan tutup halaman ini.',
+          quotaExceeded: true,
+        });
+      }
+      return res.status(503).json({
+        error: 'Layanan database sementara sibuk. Silakan coba beberapa saat lagi.',
+      });
     }
   }
 
@@ -509,6 +571,7 @@ export function createApp({ store, verifyToken } = {}) {
       updatedAt: nowIso(),
     };
     await dataStore.setDoc('users', req.userProfile.uid, updated, true);
+    invalidateUserCache(req.userProfile.uid);
     res.json({ user: updated });
   });
 
@@ -732,6 +795,7 @@ export function createApp({ store, verifyToken } = {}) {
       );
     }
 
+    invalidateUserCache();
     res.status(201).json({ student: saved });
   });
 
@@ -795,6 +859,7 @@ export function createApp({ store, verifyToken } = {}) {
       imported++;
     }
 
+    invalidateUserCache();
     res.json({ ok: true, imported, skipped });
   });
 
@@ -826,6 +891,7 @@ export function createApp({ store, verifyToken } = {}) {
       ...users.map((u) => dataStore.setDoc('users', u.uid, { classIds: nextClassIds, updatedAt: now }, true)),
     ]);
 
+    invalidateUserCache();
     res.json({ ok: true, email, classId: classId || '', className: cls?.name || '' });
   });
 
@@ -858,6 +924,7 @@ export function createApp({ store, verifyToken } = {}) {
       }
     }
 
+    invalidateUserCache();
     res.json({ ok: true, count: emails.length });
   });
 
@@ -872,6 +939,7 @@ export function createApp({ store, verifyToken } = {}) {
       return res.status(400).json({ error: 'Anda tidak dapat menurunkan peran akun Anda sendiri.' });
     }
     await dataStore.setDoc('users', target.uid, { role, updatedAt: nowIso() }, true);
+    invalidateUserCache(target.uid);
     res.json({ ok: true });
   });
 
@@ -1759,6 +1827,7 @@ export function createApp({ store, verifyToken } = {}) {
       updatedAt: nowIso(),
     };
     await dataStore.setDoc('users', req.userProfile.uid, updated, true);
+    invalidateUserCache(req.userProfile.uid);
     res.json({ ok: true, classRoom: cls, user: updated });
   });
 
@@ -2070,6 +2139,14 @@ export function createApp({ store, verifyToken } = {}) {
       }
       res.json({ ok: true, ...result, serverNow: Date.now() });
     } catch (err) {
+      console.error('[PUT /answers] error:', err?.message || err);
+      if (isQuotaError(err)) {
+        return res.status(503).json({
+          error:
+            'Kuota harian database sementara penuh. Jawaban Anda tetap aman tersimpan di perangkat — jangan tutup halaman ini.',
+          quotaExceeded: true,
+        });
+      }
       res.status(500).json({ error: err?.message || 'Gagal menyimpan jawaban.' });
     }
   });
@@ -2157,6 +2234,14 @@ export function createApp({ store, verifyToken } = {}) {
         serverNow: Date.now(),
       });
     } catch (err) {
+      console.error('[POST /submit] error:', err?.message || err);
+      if (isQuotaError(err)) {
+        return res.status(503).json({
+          error:
+            'Kuota harian database sementara penuh. Jawaban Anda tetap aman tersimpan di perangkat — jangan tutup halaman ini.',
+          quotaExceeded: true,
+        });
+      }
       res.status(500).json({ error: err?.message || 'Gagal mengumpulkan ujian.' });
     }
   });

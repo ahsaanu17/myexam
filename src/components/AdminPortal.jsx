@@ -372,13 +372,16 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
         },
       }));
       setDetailAttempt({ ...detailAttempt, attempt: res.attempt });
+      if (res.attempt) {
+        setGradeRows((prev) =>
+          prev.map((row) => (row.id === res.attempt.id ? { ...row, ...res.attempt } : row))
+        );
+      }
       notify(
         overrideScore !== null
           ? `Jawaban benar! Skor maksimal (${targetScore}) disimpan.`
           : 'Nilai disimpan & nilai akhir diperbarui.'
       );
-      loadGrades();
-      loadCoreData();
     } catch (err) {
       notify(err.message);
     }
@@ -399,7 +402,6 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
       );
       setExtendModalAttempt(null);
       loadGrades();
-      loadCoreData();
     } catch (err) {
       notify(err.message);
     } finally {
