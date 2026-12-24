@@ -5,6 +5,8 @@ import {
   Award,
   BookOpen,
   Check,
+  CheckCircle2,
+  Clock,
   Copy,
   Download,
   Edit3,
@@ -86,6 +88,8 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
   const [gradingBatch, setGradingBatch] = useState(false);
   const [detailAttempt, setDetailAttempt] = useState(null);
   const [essayInputs, setEssayInputs] = useState({});
+  const [extendModalAttempt, setExtendModalAttempt] = useState(null);
+  const [extendingTime, setExtendingTime] = useState(false);
 
   const notify = (msg) => {
     setToast(msg);
@@ -349,20 +353,57 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
     }
   };
 
-  const handleSaveEssayGrade = async (questionId) => {
+  const handleSaveEssayGrade = async (questionId, overrideScore = null, overrideFeedback = null) => {
     if (!detailAttempt) return;
     const inp = essayInputs[questionId];
+    const targetScore = overrideScore !== null ? Number(overrideScore) : Number(inp?.score ?? 0);
+    const targetFeedback =
+      overrideFeedback !== null ? overrideFeedback : inp?.feedback || '';
     try {
       const res = await apiFetch(`/api/admin/attempts/${detailAttempt.attempt.id}/grade-essay`, {
         method: 'POST',
-        body: { questionId, score: Number(inp?.score ?? 0), feedback: inp?.feedback || '' },
+        body: { questionId, score: targetScore, feedback: targetFeedback },
       });
+      setEssayInputs((prev) => ({
+        ...prev,
+        [questionId]: {
+          score: targetScore,
+          feedback: targetFeedback,
+        },
+      }));
       setDetailAttempt({ ...detailAttempt, attempt: res.attempt });
-      notify('Nilai disimpan & nilai akhir diperbarui.');
+      notify(
+        overrideScore !== null
+          ? `Jawaban benar! Skor maksimal (${targetScore}) disimpan.`
+          : 'Nilai disimpan & nilai akhir diperbarui.'
+      );
       loadGrades();
       loadCoreData();
     } catch (err) {
       notify(err.message);
+    }
+  };
+
+  const handleConfirmExtendTime = async () => {
+    if (!extendModalAttempt) return;
+    setExtendingTime(true);
+    try {
+      const res = await apiFetch(`/api/admin/attempts/${extendModalAttempt.id}/extend-time`, {
+        method: 'POST',
+        body: { minutes: 5 },
+      });
+      notify(
+        res.wasReopened
+          ? `Waktu ${extendModalAttempt.studentName} ditambah +5 menit & ujian dibuka kembali (total tambahan +${res.totalExtendedMinutes} menit).`
+          : `Waktu ${extendModalAttempt.studentName} ditambah +5 menit (total tambahan +${res.totalExtendedMinutes} menit).`
+      );
+      setExtendModalAttempt(null);
+      loadGrades();
+      loadCoreData();
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      setExtendingTime(false);
     }
   };
 
@@ -1684,14 +1725,24 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                     ? new Date(row.lastSavedAt).toLocaleTimeString('id-ID')
                                     : '-'}
                                 </td>
-                                <td className="px-4 py-3 text-right">
-                                  <button
-                                    onClick={() => handleResetAttempt(row.id, row.studentName)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 cursor-pointer"
-                                  >
-                                    <RotateCcw className="w-3.5 h-3.5" />
-                                    Reset
-                                  </button>
+                                <td className="px-4 py-3 text-right whitespace-nowrap">
+                                  <div className="inline-flex items-center justify-end gap-1.5">
+                                    <button
+                                      onClick={() => setExtendModalAttempt(row)}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100 cursor-pointer whitespace-nowrap"
+                                      title="Tambah waktu 5 menit"
+                                    >
+                                      <Clock className="w-3.5 h-3.5" />
+                                      +5 Menit
+                                    </button>
+                                    <button
+                                      onClick={() => handleResetAttempt(row.id, row.studentName)}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 cursor-pointer whitespace-nowrap"
+                                    >
+                                      <RotateCcw className="w-3.5 h-3.5" />
+                                      Reset
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             );
@@ -1911,21 +1962,38 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                       Esai Belum Dinilai
                                     </span>
                                   )}
-                                  <button
-                                    onClick={() => openAttemptDetail(row.id)}
-                                    className="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-800 border border-stone-300 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
-                                  >
-                                    Periksa
-                                  </button>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <button
+                                      onClick={() => openAttemptDetail(row.id)}
+                                      className="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-800 border border-stone-300 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                                    >
+                                      Periksa
+                                    </button>
+                                    {Number(row.timeExtendedMinutes || 0) > 0 && (
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold whitespace-nowrap">
+                                        +{row.timeExtendedMinutes} mnt
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
                               </td>
                               <td className="px-4 py-3 text-right whitespace-nowrap">
-                                <button
-                                  onClick={() => handleResetAttempt(row.id, row.studentName)}
-                                  className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
-                                >
-                                  Ulang
-                                </button>
+                                <div className="inline-flex items-center justify-end gap-2">
+                                  <button
+                                    onClick={() => setExtendModalAttempt(row)}
+                                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                                    title="Tambah waktu 5 menit"
+                                  >
+                                    <Clock className="w-3.5 h-3.5" />
+                                    +5 Menit
+                                  </button>
+                                  <button
+                                    onClick={() => handleResetAttempt(row.id, row.studentName)}
+                                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+                                  >
+                                    Ulang
+                                  </button>
+                                </div>
                               </td>
                             </tr>
                           ))
@@ -2187,8 +2255,18 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                                 />
                               </div>
                               <button
+                                type="button"
+                                onClick={() => handleSaveEssayGrade(q.id, q.reasonPoints)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer whitespace-nowrap"
+                                title={`Beri skor maksimal (${q.reasonPoints} poin)`}
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                Jawaban Benar
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => handleSaveEssayGrade(q.id)}
-                                className="px-3.5 py-1.5 rounded-lg bg-[#9F2D3A] text-white text-xs font-bold hover:bg-[#7F1F2B] cursor-pointer"
+                                className="px-3.5 py-1.5 rounded-lg bg-[#9F2D3A] text-white text-xs font-bold hover:bg-[#7F1F2B] cursor-pointer whitespace-nowrap"
                               >
                                 Simpan Nilai Alasan
                               </button>
@@ -2247,8 +2325,18 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                             />
                           </div>
                           <button
+                            type="button"
+                            onClick={() => handleSaveEssayGrade(q.id, q.points)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer whitespace-nowrap"
+                            title={`Beri skor maksimal (${q.points} poin)`}
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Jawaban Benar
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleSaveEssayGrade(q.id)}
-                            className="px-3.5 py-1.5 rounded-lg bg-[#9F2D3A] text-white text-xs font-bold hover:bg-[#7F1F2B] cursor-pointer"
+                            className="px-3.5 py-1.5 rounded-lg bg-[#9F2D3A] text-white text-xs font-bold hover:bg-[#7F1F2B] cursor-pointer whitespace-nowrap"
                           >
                             Simpan Nilai
                           </button>
@@ -2258,6 +2346,69 @@ export default function AdminPortal({ userProfile, onLogout, onSwitchToStudentPr
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* +5 Minute Time Extension Confirmation Modal */}
+      {extendModalAttempt && (
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-display font-bold text-lg text-slate-900">
+                  Tambah Waktu +5 Menit?
+                </h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Izinkan penambahan waktu <strong>+5 menit</strong> untuk{' '}
+                  <strong className="text-slate-900">{extendModalAttempt.studentName}</strong>
+                  {extendModalAttempt.examTitle ? ` pada ujian ${extendModalAttempt.examTitle}` : ''}?
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-stone-50 border border-stone-200 p-3 text-xs text-slate-700 space-y-1">
+              <div>
+                <strong>Status saat ini:</strong>{' '}
+                {extendModalAttempt.status === 'submitted' ? 'Sudah Dikumpulkan' : 'Sedang Mengerjakan'}
+              </div>
+              {Number(extendModalAttempt.timeExtendedMinutes || 0) > 0 && (
+                <div>
+                  <strong>Tambahan sebelumnya:</strong> +{extendModalAttempt.timeExtendedMinutes} menit
+                </div>
+              )}
+              {extendModalAttempt.status === 'submitted' && (
+                <p className="text-amber-800 font-medium pt-1">
+                  Sesi akan dibuka kembali ke status <strong>Mengerjakan</strong> selama 5 menit dari sekarang dan seluruh jawaban tersimpan tetap aman.
+                </p>
+              )}
+              <p className="text-slate-500 pt-1">
+                Anda dapat mengklik tombol <strong>+5 Menit</strong> lagi kapan saja jika siswa masih membutuhkan tambahan waktu.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={extendingTime}
+                onClick={() => setExtendModalAttempt(null)}
+                className="px-4 py-2 rounded-xl border border-stone-300 text-sm font-semibold text-slate-700 hover:bg-stone-50 cursor-pointer disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={extendingTime}
+                onClick={handleConfirmExtendTime}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold cursor-pointer disabled:opacity-50"
+              >
+                {extendingTime ? <Loader2 className="w-4 h-4 animate-spin" /> : <Clock className="w-4 h-4" />}
+                Ya, Tambah +5 Menit
+              </button>
             </div>
           </div>
         </div>

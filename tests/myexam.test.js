@@ -1005,5 +1005,107 @@ test('Benar/Salah Alasan grading, strict 100-point save enforcement, and autoAss
   }
 });
 
+// ==================== 14. +5 MINUTE REPEATABLE TIME EXTENSION ====================
+test('Admin can grant repeatable +5 minute extensions with RBAC, reopen submitted attempts, and sync deadlineAt', async () => {
+  const store = createMemoryStore();
+  const tokenMap = new Map([
+    ['admin-tok', { uid: 'admin-1', email: 'nadhifahaisyah99@gmail.com', name: 'Admin' }],
+    ['stu-tok', { uid: 'stu-ext-1', email: 'siswa.ext@school.id', name: 'Siswa Ext' }],
+  ]);
+  const app = createApp({
+    store,
+    verifyToken: async (tok) => {
+      if (!tokenMap.has(tok)) throw new Error('Invalid token');
+      return tokenMap.get(tok);
+    },
+  });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  async function reqJson(method, urlPath, token, body) {
+    const headers = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const res = await fetch(`${base}${urlPath}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return { status: res.status, data: await res.json() };
+  }
+
+  try {
+    const cls = await reqJson('POST', '/api/admin/classes', 'admin-tok', { name: 'Kelas 7', code: 'KLS7' });
+    const ex = await reqJson('POST', '/api/admin/exams', 'admin-tok', {
+      title: 'Ujian Uji Tambah Waktu',
+      classIds: [cls.data.classRoom.id],
+      durationMinutes: 10,
+      status: 'draft',
+      requireToken: false,
+    });
+    const examId = ex.data.exam.id;
+
+    const qRes = await reqJson('POST', `/api/admin/exams/${examId}/questions`, 'admin-tok', {
+      type: 'esai',
+      promptHtml: '<p>Jelaskan jawabanmu.</p>',
+      points: 100,
+      rubric: 'Lengkap dan jelas',
+    });
+    assert.equal(qRes.status, 201);
+    const qId = qRes.data.question.id;
+    await reqJson('PUT', `/api/admin/exams/${examId}`, 'admin-tok', { status: 'published' });
+
+    await reqJson('PATCH', '/api/auth/profile', 'stu-tok', { displayName: 'andi waktu' });
+    await reqJson('POST', '/api/student/join-class', 'stu-tok', { code: 'KLS7' });
+    const startRes = await reqJson('POST', `/api/student/attempts/${examId}/start`, 'stu-tok', {});
+    assert.equal(startRes.status, 200);
+    const initialDeadlineMs = new Date(startRes.data.attempt.deadlineAt).getTime();
+    const attemptId = `${examId}_stu-ext-1`;
+
+    // Student MUST NOT be able to extend their own time -> 403
+    const stuExt = await reqJson('POST', `/api/admin/attempts/${attemptId}/extend-time`, 'stu-tok', { minutes: 5 });
+    assert.equal(stuExt.status, 403);
+
+    // Admin extends +5 minutes twice -> cumulative +10 minutes
+    const ext1 = await reqJson('POST', `/api/admin/attempts/${attemptId}/extend-time`, 'admin-tok', { minutes: 5 });
+    assert.equal(ext1.status, 200);
+    assert.equal(ext1.data.totalExtendedMinutes, 5);
+    assert.equal(ext1.data.wasReopened, false);
+    const d1 = new Date(ext1.data.attempt.deadlineAt).getTime();
+    assert.ok(d1 >= initialDeadlineMs + 4.9 * 60 * 1000);
+
+    const ext2 = await reqJson('POST', `/api/admin/attempts/${attemptId}/extend-time`, 'admin-tok', { minutes: 5 });
+    assert.equal(ext2.status, 200);
+    assert.equal(ext2.data.totalExtendedMinutes, 10);
+    const d2 = new Date(ext2.data.attempt.deadlineAt).getTime();
+    assert.ok(d2 >= d1 + 4.9 * 60 * 1000);
+
+    // Student auto-save response MUST return the updated deadlineAt
+    const saveRes = await reqJson('PUT', `/api/student/attempts/${examId}/answers`, 'stu-tok', {
+      answers: { [qId]: 'Jawaban tersimpan' },
+      clientUpdatedAt: Date.now(),
+    });
+    assert.equal(saveRes.status, 200);
+    assert.equal(saveRes.data.deadlineAt, ext2.data.attempt.deadlineAt);
+
+    // Student submits, then Admin clicks +5 Menit again -> reopens cleanly keeping saved answer!
+    const subRes = await reqJson('POST', `/api/student/attempts/${examId}/submit`, 'stu-tok', {
+      answers: { [qId]: 'Jawaban tersimpan' },
+    });
+    assert.equal(subRes.status, 200);
+
+    const ext3 = await reqJson('POST', `/api/admin/attempts/${attemptId}/extend-time`, 'admin-tok', { minutes: 5 });
+    assert.equal(ext3.status, 200);
+    assert.equal(ext3.data.wasReopened, true);
+    assert.equal(ext3.data.totalExtendedMinutes, 15);
+    assert.equal(ext3.data.attempt.status, 'in_progress');
+    assert.equal(ext3.data.attempt.answers[qId], 'Jawaban tersimpan');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+
 
 

@@ -1629,6 +1629,43 @@ export function createApp({ store, verifyToken } = {}) {
     res.json({ ok: true, gradedCount, skippedCount, failedCount });
   });
 
+  app.post('/api/admin/attempts/:attemptId/extend-time', requireAuth, requireAdmin, async (req, res) => {
+    const attempt = await dataStore.getDoc('attempts', req.params.attemptId);
+    if (!attempt) return res.status(404).json({ error: 'Data pengerjaan tidak ditemukan.' });
+
+    const rawMinutes = Number(req.body?.minutes ?? 5);
+    const minutes = Number.isFinite(rawMinutes) ? Math.max(1, Math.min(120, Math.round(rawMinutes))) : 5;
+    const nowMs = Date.now();
+    const existingDeadlineMs = new Date(attempt.deadlineAt).getTime();
+    const baseMs =
+      attempt.status === 'submitted' || !Number.isFinite(existingDeadlineMs)
+        ? nowMs
+        : Math.max(nowMs, existingDeadlineMs);
+
+    const nextDeadlineAt = new Date(baseMs + minutes * 60 * 1000).toISOString();
+    const totalExtendedMinutes = Number(attempt.timeExtendedMinutes || 0) + minutes;
+    const now = nowIso();
+
+    const patch = {
+      status: 'in_progress',
+      deadlineAt: nextDeadlineAt,
+      timeExtendedMinutes: totalExtendedMinutes,
+      lastExtendedBy: req.userProfile.email,
+      lastExtendedAt: now,
+      updatedAt: now,
+    };
+
+    const updated = { ...attempt, ...patch };
+    await dataStore.setDoc('attempts', attempt.id, patch, true);
+    res.json({
+      ok: true,
+      attempt: updated,
+      addedMinutes: minutes,
+      totalExtendedMinutes,
+      wasReopened: attempt.status === 'submitted',
+    });
+  });
+
   app.delete('/api/admin/attempts/:attemptId', requireAuth, requireAdmin, async (req, res) => {
     const attempt = await dataStore.getDoc('attempts', req.params.attemptId);
     if (!attempt) return res.status(404).json({ error: 'Data pengerjaan tidak ditemukan.' });
@@ -2019,7 +2056,13 @@ export function createApp({ store, verifyToken } = {}) {
         };
 
         tx.setDoc('attempts', attemptId, patch, true);
-        return { status: 200, savedAt: now, answeredCount, staleIgnored: isStale };
+        return {
+          status: 200,
+          savedAt: now,
+          answeredCount,
+          deadlineAt: attempt.deadlineAt,
+          staleIgnored: isStale,
+        };
       });
 
       if (result.error) {

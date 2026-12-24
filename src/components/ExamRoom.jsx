@@ -42,7 +42,8 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
 
   // Compute server-client clock drift so device clock manipulation never breaks timer
   const clockOffsetRef = useRef((serverNow || Date.now()) - Date.now());
-  const deadlineMs = useMemo(() => new Date(attempt.deadlineAt).getTime(), [attempt.deadlineAt]);
+  const [deadlineMs, setDeadlineMs] = useState(() => new Date(attempt.deadlineAt).getTime());
+  const [timeExtendedNotice, setTimeExtendedNotice] = useState('');
 
   // Layer 1 recovery: merge server answers with any newer local draft saved during network outage
   const initialRecovered = useMemo(() => {
@@ -161,6 +162,14 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
       if (res.serverNow) {
         clockOffsetRef.current = res.serverNow - Date.now();
       }
+      if (res.deadlineAt) {
+        const serverDeadlineMs = new Date(res.deadlineAt).getTime();
+        if (Number.isFinite(serverDeadlineMs) && serverDeadlineMs > deadlineMs + 1000) {
+          setDeadlineMs(serverDeadlineMs);
+          setTimeExtendedNotice('Waktu ujian Anda telah ditambah oleh Guru/Admin.');
+          setTimeout(() => setTimeExtendedNotice(''), 6000);
+        }
+      }
       setLastSyncedAt(res.savedAt || new Date().toISOString());
       if (clientTsRef.current === snapshotTs) {
         dirtyRef.current = false;
@@ -177,7 +186,7 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
     } finally {
       syncingRef.current = false;
     }
-  }, [exam.id, storageKey, previewMode, onFinished]);
+  }, [exam.id, storageKey, previewMode, onFinished, deadlineMs]);
 
   const scheduleSync = useCallback(
     (delayMs = 1500) => {
@@ -426,6 +435,16 @@ export default function ExamRoom({ session, userUid, onFinished, onExit, preview
           </div>
         </div>
       </header>
+
+      {/* Time Extended Notice */}
+      {timeExtendedNotice && (
+        <div className="max-w-6xl w-full mx-auto px-4 pt-4">
+          <div className="rounded-2xl bg-emerald-50 border border-emerald-300 px-4 py-3 flex items-center gap-2.5 text-sm text-emerald-900 font-semibold">
+            <Clock className="w-5 h-5 text-emerald-600 shrink-0" />
+            <span>{timeExtendedNotice}</span>
+          </div>
+        </div>
+      )}
 
       {/* Anti-cheat Tab Switch Warning */}
       {tabWarning && (
