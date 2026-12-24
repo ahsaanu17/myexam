@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   BookOpen,
   CheckSquare,
@@ -10,12 +10,35 @@ import {
   ExternalLink,
   Sparkles,
   Clock,
+  Mail,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { getStandaloneUrl, isEmbeddedIframe } from '../firebase';
 
-export default function LandingView({ onSignIn, onOpenSamplePreview, loadingPreview, signingIn, authError, needsStandaloneLink }) {
+export default function LandingView({
+  onSignIn,
+  onEmailAuth,
+  onResetPassword,
+  onOpenSamplePreview,
+  loadingPreview,
+  signingIn,
+  authError,
+  authNotice,
+  needsStandaloneLink,
+}) {
   const embedded = isEmbeddedIframe();
   const standaloneUrl = getStandaloneUrl();
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [emailMode, setEmailMode] = useState('login'); // 'login' | 'register'
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleEmailSubmit = (e) => {
+    e.preventDefault();
+    onEmailAuth?.({ mode: emailMode, email, password });
+  };
 
   return (
     <div className="min-h-screen bg-paper-grid flex flex-col">
@@ -103,12 +126,114 @@ export default function LandingView({ onSignIn, onOpenSamplePreview, loadingPrev
                 </button>
               </div>
 
-              {(authError || needsStandaloneLink || embedded) && (
+              {/* Optional Email & Password Login */}
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowEmailForm((v) => !v)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+                >
+                  <Mail className="w-4 h-4" />
+                  {showEmailForm ? 'Tutup Form Email & Password' : 'Atau Masuk / Daftar dengan Email Biasa'}
+                </button>
+
+                {showEmailForm && (
+                  <form
+                    onSubmit={handleEmailSubmit}
+                    className="mt-3 max-w-md rounded-2xl bg-white text-slate-800 p-4 shadow-xl border border-amber-100 space-y-3"
+                  >
+                    <div className="grid grid-cols-2 gap-1.5 bg-stone-100 p-1 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => setEmailMode('login')}
+                        className={`py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                          emailMode === 'login' ? 'bg-white text-[#9F2D3A] shadow-xs' : 'text-slate-600'
+                        }`}
+                      >
+                        Masuk
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEmailMode('register')}
+                        className={`py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                          emailMode === 'register' ? 'bg-white text-[#9F2D3A] shadow-xs' : 'text-slate-600'
+                        }`}
+                      >
+                        Daftar Baru
+                      </button>
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Email</label>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="nama@email.com"
+                        className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#9F2D3A]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Kata Sandi</label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          minLength={6}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Minimal 6 karakter"
+                          className="w-full rounded-xl border border-stone-300 pl-3 pr-10 py-2 text-sm outline-none focus:border-[#9F2D3A]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                          aria-label={showPassword ? 'Sembunyikan sandi' : 'Lihat sandi'}
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      {emailMode === 'login' ? (
+                        <button
+                          type="button"
+                          disabled={signingIn}
+                          onClick={() => onResetPassword?.(email)}
+                          className="text-xs font-semibold text-[#9F2D3A] hover:underline cursor-pointer disabled:opacity-50"
+                        >
+                          Lupa Password?
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-slate-500">Untuk siswa tanpa akun Google</span>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={signingIn}
+                        className="px-4 py-2 rounded-xl bg-[#9F2D3A] hover:bg-[#7F1F2B] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        {signingIn
+                          ? 'Memproses...'
+                          : emailMode === 'register'
+                          ? 'Buat Akun & Masuk'
+                          : 'Masuk'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+
+              {(authError || authNotice || needsStandaloneLink || embedded) && (
                 <div
                   role="alert"
                   className="mt-4 rounded-2xl bg-amber-50 text-slate-900 p-4 border border-amber-200 text-sm space-y-2"
                 >
                   {authError && <p className="font-medium text-rose-700">{authError}</p>}
+                  {authNotice && <p className="font-medium text-emerald-700">{authNotice}</p>}
                   {(needsStandaloneLink || embedded) && (
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-slate-700">
@@ -129,7 +254,7 @@ export default function LandingView({ onSignIn, onOpenSamplePreview, loadingPrev
               )}
 
               <p className="text-xs text-rose-200/90">
-                Admin dan Siswa masuk lewat satu tombol yang sama — sistem otomatis mengarahkan ke portal sesuai peran akun Anda.
+                Admin dan Siswa masuk lewat halaman yang sama — sistem otomatis mengarahkan ke portal sesuai peran akun Anda.
               </p>
             </div>
 

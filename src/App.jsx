@@ -3,11 +3,42 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDocFromServer } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { apiFetch } from './api';
-import { auth, db, handleFirestoreError, logoutUser, OperationType, signInWithGooglePopup } from './firebase';
+import {
+  auth,
+  db,
+  handleFirestoreError,
+  logoutUser,
+  OperationType,
+  registerWithEmailPassword,
+  sendResetPassword,
+  signInWithEmailPassword,
+  signInWithGooglePopup,
+} from './firebase';
 import AdminPortal from './components/AdminPortal';
 import ExamRoom from './components/ExamRoom';
 import LandingView from './components/LandingView';
 import StudentPortal from './components/StudentPortal';
+
+function mapEmailAuthError(code, fallback) {
+  switch (code) {
+    case 'auth/operation-not-allowed':
+      return 'Login Email & Password belum diaktifkan di Firebase Console. Silakan aktifkan provider "Email/Password" terlebih dahulu, atau masuk menggunakan Google.';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Email atau kata sandi tidak sesuai. Periksa kembali atau klik "Daftar Baru" jika belum memiliki akun.';
+    case 'auth/email-already-in-use':
+      return 'Email ini sudah terdaftar. Silakan pindah ke tab "Masuk" atau gunakan "Lupa Password?".';
+    case 'auth/weak-password':
+      return 'Kata sandi minimal 6 karakter.';
+    case 'auth/invalid-email':
+      return 'Format email tidak valid.';
+    case 'auth/too-many-requests':
+      return 'Terlalu banyak percobaan login. Tunggu beberapa menit lalu coba lagi.';
+    default:
+      return fallback || 'Gagal memproses login email.';
+  }
+}
 
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
@@ -20,6 +51,7 @@ export default function App() {
 
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
   const [needsStandaloneLink, setNeedsStandaloneLink] = useState(false);
 
   useEffect(() => {
@@ -59,6 +91,7 @@ export default function App() {
   const handleOpenSamplePreview = async () => {
     setLoadingPreview(true);
     setAuthError('');
+    setAuthNotice('');
     try {
       const res = await fetch('/api/public/sample-exam');
       const data = await res.json();
@@ -74,6 +107,7 @@ export default function App() {
   const handleSignIn = async () => {
     setSigningIn(true);
     setAuthError('');
+    setAuthNotice('');
     setNeedsStandaloneLink(false);
     try {
       await signInWithGooglePopup();
@@ -96,6 +130,44 @@ export default function App() {
           ? 'Domain sedang diotorisasi. Tunggu beberapa saat lalu muat ulang halaman.'
           : err?.message || 'Gagal masuk dengan Google.'
       );
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleEmailAuth = async ({ mode, email, password }) => {
+    setSigningIn(true);
+    setAuthError('');
+    setAuthNotice('');
+    setNeedsStandaloneLink(false);
+    try {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (mode === 'register') {
+        await registerWithEmailPassword(cleanEmail, password);
+      } else {
+        await signInWithEmailPassword(cleanEmail, password);
+      }
+    } catch (err) {
+      setAuthError(mapEmailAuthError(err?.code, err?.message));
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleResetPassword = async (email) => {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) {
+      setAuthError('Masukkan alamat email Anda terlebih dahulu untuk reset kata sandi.');
+      return;
+    }
+    setSigningIn(true);
+    setAuthError('');
+    setAuthNotice('');
+    try {
+      await sendResetPassword(cleanEmail);
+      setAuthNotice(`Link reset kata sandi telah dikirim ke ${cleanEmail}. Periksa kotak masuk atau folder spam Anda.`);
+    } catch (err) {
+      setAuthError(mapEmailAuthError(err?.code, err?.message));
     } finally {
       setSigningIn(false);
     }
@@ -135,10 +207,13 @@ export default function App() {
     return (
       <LandingView
         onSignIn={handleSignIn}
+        onEmailAuth={handleEmailAuth}
+        onResetPassword={handleResetPassword}
         onOpenSamplePreview={handleOpenSamplePreview}
         loadingPreview={loadingPreview}
         signingIn={signingIn}
         authError={authError}
+        authNotice={authNotice}
         needsStandaloneLink={needsStandaloneLink}
       />
     );
